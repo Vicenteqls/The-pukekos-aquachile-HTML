@@ -1,0 +1,48 @@
+:root {
+  --aqua-primary: #003366;
+  --aqua-secondary: #0077b6;
+  --aqua-accent: #00b4d8;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f4f7f9;
+  color: #1e293b;
+}
+
+.bg-aqua {
+  background: linear-gradient(135deg, #002b5b 0%, #005082 100%);
+}
+
+.card-hover {
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+.login-wrapper {
+  background: linear-gradient(135deg, #002b5b 0%, #005082 60%, #0077b6 100%);
+}
+
+.badge.bg-aqua {
+  color: #fff;
+}
+
+/* ===== Mejoras de interfaz ===== */
+.card-clickable { cursor: pointer; }
+.card-clickable:focus-visible { outline: 3px solid var(--aqua-accent); outline-offset: 2px; }
+
+.nav-tabs-app .nav-link { border-radius: 999px; font-weight: 500; }
+.nav-tabs-app .nav-link.active { background-color: var(--aqua-primary); }
+
+.toast-aviso {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 2000;
+  max-width: calc(100vw - 32px);
+}
+
+.btn, .nav-link { min-height: 38px; }
