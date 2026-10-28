@@ -147,22 +147,6 @@ App (usuario) ─► DashboardPage (candidatos, solicitudes, vista, filtros)
 ```
 
 **Stack:** React 18 · Vite 5 · Bootstrap 5.3 + Bootstrap Icons · ESLint.
-
----
-
-## 7. Contenidos de clase aplicados (Clases 1–9)
-
-| Clase | Contenido | Evidencia en el proyecto |
-|---|---|---|
-| 1 | Proyecto React con Vite | `vite.config.js`, `main.jsx`, estructura `src/` |
-| 2 | Bootstrap 5 | Cards, navbar, nav-pills, modales, tablas, badges, formularios (`index.html`) |
-| 3 y 4 | Componentes, props, arreglos, `.map()` | `CandidatoCard`, `IndicadorCard`; `candidatos.map`, `solicitudesFiltradas.map`, `TABS.map`, `<option>` con `.map` |
-| 5 | Responsive | Grilla `col-6 col-lg-3`, `col-md-6 col-xl-3`, `table-responsive`, `d-none d-sm-block`, `flex-md-row` |
-| 6 | `useState`, eventos, filtros, condicionales | `useState` en todas las vistas; `onChange` en buscadores; `filter()` combinado; `{cond && ...}` y `? :` |
-| 7 | Formularios validados + **React Router** | Validación ✅ en 3 formularios · **Router ⚠️ pendiente (ver abajo)** |
-| 8 | Integración coherente | Candidato → "Nueva solicitud" → lista filtrada → evaluación → indicadores se actualizan |
-| 9 | **Vitest** | **⚠️ Pendiente (ver [sección 8](#8-pruebas-con-vitest))** |
-
 ### Validaciones implementadas
 
 | Formulario | Regla |
@@ -186,7 +170,7 @@ Hoy las vistas (Resumen / Candidatos / Solicitudes) cambian con `useState('vista
 
 ---
 
-## 8. Pruebas con Vitest
+## 7. Pruebas con Vitest
 
 > 🚧 **Estado:** configuración y casos por completar antes de la entrega.
 
@@ -216,17 +200,8 @@ test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js' }
 | 5 | `SolicitudesPanel.test.jsx` | No permite **Finalizada** sin fecha/resultado y muestra el error | Trazabilidad e integridad de datos |
 | 6 | `DashboardPage.test.jsx` | Crear solicitud: queda **Pendiente**, aparece en la lista y sube el contador del indicador | Flujo candidato → solicitud → indicador |
 
-> 💡 Tip: para probar lógica sin render, conviene extraer los `filter` a `src/utils/filtros.js` (funciones puras) y testearlas directamente.
-
-### Resultados
-
-```text
-(pegar aquí la salida de `npm test` y, si se usa, la tabla de cobertura)
-```
-
----
-
-## 9. Datos simulados vs. etapa Full Stack
+> 
+## 8. Datos simulados vs. etapa Full Stack
 
 | Hoy (Evaluación 2) | Siguiente etapa |
 |---|---|
@@ -242,7 +217,7 @@ La sesión sí se mantiene al refrescar (`sessionStorage`), pero **los candidato
 
 ---
 
-## 10. Guion de presentación (30 min)
+## 9. Guion de presentación (30 min)
 
 > Cada integrante debe poder explicar **cualquier** parte del código: la nota de la presentación es individual (60 %).
 
@@ -268,7 +243,6 @@ La sesión sí se mantiene al refrescar (`sessionStorage`), pero **los candidato
 9. **Entrar como Jefatura:** solo consulta. Redimensionar la ventana para mostrar lo responsive.
 
 ### Qué mostrar en el código
-
 | Tema | Archivo y línea de referencia |
 |---|---|
 | Props y reutilización | `CandidatoCard.jsx`, `IndicadorCard.jsx` (prop `variante` con valor por defecto) |
@@ -279,19 +253,3 @@ La sesión sí se mantiene al refrescar (`sessionStorage`), pero **los candidato
 | Validación | `guardarCandidato`, `guardarSolicitud`, `guardarEvaluacion` |
 | Responsive | Clases `col-*`, `table-responsive`, `flex-md-row` |
 
-### Preguntas probables del docente
-
-- *¿Por qué el estado está en `DashboardPage` y no en cada componente?* → Varios hijos necesitan los mismos datos (indicadores, listas, filtros); se "levanta el estado" al ancestro común.
-- *¿Para qué sirve `key` en un `.map()`?* → Que React identifique cada elemento al re-renderizar.
-- *¿Qué es simulado?* → Todo lo de la sección 9.
-- *¿Qué prueba este test y qué pasaría si falla?* → Ver tabla de la sección 8.
-
----
-
-## 11. Equipo
-
-| Integrante | Rol en el proyecto | GitHub |
-|---|---|---|
-| _Nombre 1_ | _p. ej. Login, roles y datos_ | `@usuario1` |
-| _Nombre 2_ | _p. ej. Candidatos y solicitudes_ | `@usuario2` |
-| _Nombre 3_ | _p. ej. Indicadores, estilos y pruebas_ | `@usuario3` |
