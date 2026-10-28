@@ -20,8 +20,6 @@ Aplicación web (frontend) que digitaliza el proceso de **evaluaciones psicolabo
 7. [Contenidos de clase aplicados (Clases 1–9)](#7-contenidos-de-clase-aplicados-clases-19)
 8. [Pruebas con Vitest](#8-pruebas-con-vitest)
 9. [Datos simulados vs. etapa Full Stack](#9-datos-simulados-vs-etapa-full-stack)
-10. [Guion de presentación (30 min)](#10-guion-de-presentación-30-min)
-11. [Equipo](#11-equipo)
 
 ---
 
