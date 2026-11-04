@@ -55,8 +55,8 @@ export default function AppLayout() {
         <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small gap-2">
           <div>
             <strong>AquaChile</strong> · MVP Académico de Gestión Psicolaboral
-            <span className="badge bg-secondary bg-opacity-25 text-dark ms-2">
-              Datos 100% Simulados en Memoria
+            <span className="badge bg-success bg-opacity-10 text-success border border-success ms-2">
+              <i className="bi bi-database-check me-1"></i>Base de Datos IndexedDB Activa
             </span>
           </div>
           <div className="d-flex align-items-center gap-3">
@@ -65,10 +65,10 @@ export default function AppLayout() {
               type="button"
               className="btn btn-outline-secondary btn-sm"
               onClick={reiniciarDatos}
-              title="Reinicia los datos a los valores originales de la demo"
+              title="Restablece la base de datos a los valores originales de prueba"
             >
               <i className="bi bi-arrow-counterclockwise me-1"></i>
-              Reset Datos
+              Reset BD
             </button>
           </div>
         </div>

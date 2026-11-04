@@ -1,4 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import {
+  db,
+  inicializarDB,
+  restablecerDB,
+  CANDIDATOS_SEMILLA,
+  SOLICITUDES_SEMILLA
+} from '../database/db'
 
 export const FAMILIAS_CARGO = [
   'Operaciones Centros de Cultivo',
@@ -13,81 +20,8 @@ export const RESPONSABLES_EVALUADORES = [
   'Ps. Valentina Soto (Selección Sur)'
 ]
 
-export const CANDIDATOS_INICIALES = [
-  {
-    id: 1,
-    nombre: 'Matías Alejandro Oyarzún Soto',
-    correo: 'm.oyarzun.ficticio@correo-demo.cl',
-    telefono: '+56 9 8412 3301',
-    cargoPostula: 'Jefe de Centro de Cultivo Agua Mar',
-    familiaCargo: 'Operaciones Centros de Cultivo'
-  },
-  {
-    id: 2,
-    nombre: 'Javiera Paz Cárdenas Mansilla',
-    correo: 'j.cardenas.ficticio@correo-demo.cl',
-    telefono: '+56 9 7654 1190',
-    cargoPostula: 'Supervisor(a) de Aseguramiento de Calidad',
-    familiaCargo: 'Planta de Procesos'
-  },
-  {
-    id: 3,
-    nombre: 'Sebastián Ignacio Almonacid Vera',
-    correo: 's.almonacid.ficticio@correo-demo.cl',
-    telefono: '+56 9 6120 9984',
-    cargoPostula: 'Técnico en Mantención Electromecánica',
-    familiaCargo: 'Mantenimiento y Salud de Peces'
-  },
-  {
-    id: 4,
-    nombre: 'Constanza Belén Ulloa Santana',
-    correo: 'c.ulloa.ficticio@correo-demo.cl',
-    telefono: '+56 9 9341 5528',
-    cargoPostula: 'Coordinador(a) de Despacho y Frigorífico',
-    familiaCargo: 'Administración y Logística'
-  }
-]
-
-export const SOLICITUDES_INICIALES = [
-  {
-    id: 101,
-    candidatoId: 1,
-    cargo: 'Jefe de Centro de Cultivo Agua Mar',
-    familiaCargo: 'Operaciones Centros de Cultivo',
-    fechaSolicitud: '2026-10-05',
-    estado: 'Finalizada',
-    responsable: 'Ps. Camila Vargas (Evaluadora Senior)',
-    fechaEvaluacion: '2026-10-09',
-    resultadoEvaluacion: 'Recomendable',
-    observaciones:
-      'Alta capacidad de liderazgo en condiciones climáticas adversas y sólido manejo de protocolos de bioseguridad.'
-  },
-  {
-    id: 102,
-    candidatoId: 2,
-    cargo: 'Supervisor(a) de Aseguramiento de Calidad',
-    familiaCargo: 'Planta de Procesos',
-    fechaSolicitud: '2026-10-12',
-    estado: 'En proceso',
-    responsable: 'Ps. Valentina Soto (Selección Sur)',
-    fechaEvaluacion: '2026-10-15',
-    resultadoEvaluacion: '',
-    observaciones:
-      'Entrevista por competencias realizada. Pendiente revisión de test proyectivo e informe final.'
-  },
-  {
-    id: 103,
-    candidatoId: 3,
-    cargo: 'Técnico en Mantención Electromecánica',
-    familiaCargo: 'Mantenimiento y Salud de Peces',
-    fechaSolicitud: '2026-10-14',
-    estado: 'Pendiente',
-    responsable: 'Ps. Rodrigo Muñoz (Evaluador Externo)',
-    fechaEvaluacion: '',
-    resultadoEvaluacion: '',
-    observaciones: 'Candidato citado para evaluación psicológica online el próximo lunes.'
-  }
-]
+export const CANDIDATOS_INICIALES = CANDIDATOS_SEMILLA
+export const SOLICITUDES_INICIALES = SOLICITUDES_SEMILLA
 
 const CLAVE_SESION = 'aquachile_usuario'
 const CLAVE_CANDIDATOS = 'aquachile_candidatos'
@@ -129,11 +63,40 @@ export function PsicolaboralProvider({ children }) {
   // Mensaje de feedback / notificación temporal (Aviso)
   const [aviso, setAviso] = useState(null)
 
+  // Cargar e inicializar datos desde la Base de Datos IndexedDB
+  useEffect(() => {
+    let montado = true
+
+    async function cargarDesdeDB() {
+      try {
+        await inicializarDB()
+        const candsDB = await db.candidatos.toArray()
+        const solsDB = await db.solicitudes.toArray()
+
+        if (montado && candsDB && candsDB.length > 0) {
+          setCandidatos(candsDB)
+        }
+        if (montado && solsDB && solsDB.length > 0) {
+          setSolicitudes(solsDB)
+        }
+      } catch (err) {
+        console.warn('Fallback de base de datos a memoria:', err)
+      }
+    }
+
+    cargarDesdeDB()
+
+    return () => {
+      montado = false
+    }
+  }, [])
+
+  // Sincronizar en sessionStorage como respaldo
   useEffect(() => {
     try {
       sessionStorage.setItem(CLAVE_CANDIDATOS, JSON.stringify(candidatos))
     } catch {
-      // Ignorar error si no hay storage disponible
+      // Ignorar
     }
   }, [candidatos])
 
@@ -141,7 +104,7 @@ export function PsicolaboralProvider({ children }) {
     try {
       sessionStorage.setItem(CLAVE_SOLICITUDES, JSON.stringify(solicitudes))
     } catch {
-      // Ignorar error si no hay storage disponible
+      // Ignorar
     }
   }, [solicitudes])
 
@@ -174,7 +137,12 @@ export function PsicolaboralProvider({ children }) {
     setUsuario(null)
   }
 
-  const reiniciarDatos = () => {
+  const reiniciarDatos = async () => {
+    try {
+      await restablecerDB()
+    } catch (e) {
+      console.warn('Error reiniciando IndexedDB:', e)
+    }
     setCandidatos(CANDIDATOS_INICIALES)
     setSolicitudes(SOLICITUDES_INICIALES)
     try {
@@ -183,7 +151,7 @@ export function PsicolaboralProvider({ children }) {
     } catch {
       // sin storage
     }
-    mostrarAviso('Datos de demostración reiniciados correctamente.', 'info')
+    mostrarAviso('Base de datos restablecida a los valores iniciales.', 'info')
   }
 
   // Permisos según el rol del usuario autenticado
@@ -193,22 +161,33 @@ export function PsicolaboralProvider({ children }) {
   const puedeEvaluar =
     rol === 'Profesional Evaluador' || rol === 'Administrador Académico'
 
-  // Funciones de dominio
+  // Funciones de dominio conectadas a IndexedDB
   const agregarCandidato = (nuevo) => {
     const creado = {
       id: Date.now(),
       ...nuevo
     }
+    // Guardar en IndexedDB
+    try {
+      db.candidatos.put(creado).catch((err) => console.warn('Error db.put candidato:', err))
+    } catch {
+      // fallback
+    }
     setCandidatos((prev) => [creado, ...prev])
-    mostrarAviso(`Candidato "${creado.nombre}" registrado exitosamente. (Datos simulados)`)
+    mostrarAviso(`Candidato "${creado.nombre}" guardado en la Base de Datos.`)
     return creado
   }
 
   const actualizarCandidato = (id, datos) => {
+    try {
+      db.candidatos.update(id, datos).catch((err) => console.warn('Error db.update candidato:', err))
+    } catch {
+      // fallback
+    }
     setCandidatos((prev) =>
       prev.map((c) => (c.id === id ? { ...c, ...datos } : c))
     )
-    mostrarAviso(`Candidato actualizado exitosamente. (Datos simulados)`)
+    mostrarAviso(`Candidato actualizado en la Base de Datos.`)
   }
 
   const agregarSolicitud = (datos) => {
@@ -226,16 +205,26 @@ export function PsicolaboralProvider({ children }) {
       resultadoEvaluacion: '',
       observaciones: datos.observaciones || ''
     }
+    try {
+      db.solicitudes.put(nueva).catch((err) => console.warn('Error db.put solicitud:', err))
+    } catch {
+      // fallback
+    }
     setSolicitudes((prev) => [nueva, ...prev])
-    mostrarAviso(`Solicitud #${nueva.id} creada en estado Pendiente. (Datos simulados)`)
+    mostrarAviso(`Solicitud #${nueva.id} guardada en la Base de Datos en estado Pendiente.`)
     return nueva
   }
 
   const actualizarEvaluacion = (id, datosActualizados) => {
+    try {
+      db.solicitudes.update(id, datosActualizados).catch((err) => console.warn('Error db.update solicitud:', err))
+    } catch {
+      // fallback
+    }
     setSolicitudes((prev) =>
       prev.map((s) => (s.id === id ? { ...s, ...datosActualizados } : s))
     )
-    mostrarAviso(`Evaluación de solicitud #${id} actualizada correctamente. (Datos simulados)`)
+    mostrarAviso(`Evaluación de solicitud #${id} guardada en la Base de Datos.`)
   }
 
   const obtenerCandidato = (id) =>

@@ -5,7 +5,7 @@
 
 Aplicación web frontend que digitaliza y agiliza el flujo de **evaluaciones psicolaborales** de AquaChile para cargos operativos y estratégicos: registro de postulantes, creación de solicitudes, control de estados con trazabilidad completa, dictamen psicolaboral e indicadores clave de gestión.
 
-> ⚠️ **Datos 100% Simulados en Memoria y Sesión:** Conforme a las bases de la Evaluación 2, este avance no requiere backend ni base de datos física. Toda la información es ficticia y se gestiona mediante el contexto global de la aplicación.
+> 🗄️ **Base de Datos Integrada:** La aplicación cuenta con una **Base de Datos real en el navegador (IndexedDB con Dexie.js)** llamada `AquaChilePsicolaboral_DB`, que persiste candidatos y solicitudes entre recargas de página y sesiones. Además, se incluye el modelo relacional SQL en [`database/schema.sql`](database/schema.sql) para la etapa de backend.
 
 ---
 
@@ -14,12 +14,13 @@ Aplicación web frontend que digitaliza y agiliza el flujo de **evaluaciones psi
 1. [El Problema y Contexto AquaChile](#1-el-problema-y-contexto-aquachile)
 2. [Solución Propuesta y Flujo](#2-solución-propuesta-y-flujo)
 3. [Cómo Ejecutar el Proyecto Localmente](#3-cómo-ejecutar-el-proyecto-localmente)
-4. [Estructura del Proyecto y Enrutamiento](#4-estructura-del-proyecto-y-enrutamiento)
-5. [Contenidos de Clase Aplicados (Clases 1 a 9)](#5-contenidos-de-clase-aplicados-clases-1-a-9)
-6. [Pruebas Automatizadas con Vitest (36 Tests)](#6-pruebas-automatizadas-con-vitest-36-tests)
-7. [Roles y Permisos en la Aplicación](#7-roles-y-permisos-en-la-aplicación)
-8. [Matriz ERS: Alcance Actual vs. Etapa Full Stack](#8-matriz-ers-alcance-actual-vs-etapa-full-stack)
-9. [Guion de Presentación y Defensa Individual](#9-guion-de-presentación-y-defensa-individual)
+4. [Base de Datos IndexedDB y Modelo Relacional](#4-base-de-datos-indexeddb-y-modelo-relacional)
+5. [Estructura del Proyecto y Enrutamiento](#5-estructura-del-proyecto-y-enrutamiento)
+6. [Contenidos de Clase Aplicados (Clases 1 a 9)](#6-contenidos-de-clase-aplicados-clases-1-a-9)
+7. [Pruebas Automatizadas con Vitest (40 Tests)](#7-pruebas-automatizadas-con-vitest-40-tests)
+8. [Roles y Permisos en la Aplicación](#8-roles-y-permisos-en-la-aplicación)
+9. [Matriz ERS: Alcance Actual vs. Etapa Full Stack](#9-matriz-ers-alcance-actual-vs-etapa-full-stack)
+10. [Guion de Presentación y Defensa Individual](#10-guion-de-presentación-y-defensa-individual)
 
 ---
 
@@ -91,7 +92,25 @@ La pantalla de login incluye botones de **Autocompletar** para probar cada perfi
 
 ---
 
-## 4. Estructura del Proyecto y Enrutamiento
+## 4. Base de Datos IndexedDB y Modelo Relacional
+
+La aplicación cuenta con una **capa de base de datos transaccional real en el cliente** mediante **IndexedDB** gestionada con **Dexie.js** (`src/database/db.js`):
+
+- **Nombre de la base de datos:** `AquaChilePsicolaboral_DB`
+- **Tablas:**
+  - `candidatos`: Almacena el perfil del postulante (`id`, `nombre`, `correo`, `cargoPostula`, `familiaCargo`).
+  - `solicitudes`: Almacena las evaluaciones (`id`, `candidatoId`, `cargo`, `estado`, `fechaSolicitud`, `responsable`, `fechaEvaluacion`, `resultadoEvaluacion`).
+  - `usuarios`: Catálogo de usuarios y perfiles autorizados.
+- **Persistencia real:** Si cierras el navegador, abres otra pestaña o recargas la página (`F5`), todos los candidatos y evaluaciones creados permanecen guardados.
+- **Visualización en DevTools:** Presiona `F12` en Google Chrome/Edge → Pestaña **Application (Aplicación)** → **Storage** → **IndexedDB** → `AquaChilePsicolaboral_DB` para inspeccionar los registros en tiempo real.
+- **Botón Reset BD:** En el pie de página de la aplicación se incluye el botón **"Reset BD"** para restaurar la base de datos a sus valores iniciales si deseas reiniciar una demostración.
+
+### 📐 Modelo Relacional SQL para Backend (`database/schema.sql`)
+Para evidenciar el dominio técnico exigido en la presentación de cara a la etapa Full Stack, se incluye el script DDL completo en [`database/schema.sql`](database/schema.sql) con llaves primarias, foráneas, restricciones de integridad referencial y datos de siembra para PostgreSQL/MySQL.
+
+---
+
+## 5. Estructura del Proyecto y Enrutamiento
 
 ### Rutas de la Aplicación (`react-router-dom`)
 
@@ -113,7 +132,10 @@ src/
 ├── setupTests.js                    # Configuración global de Vitest y Jest-DOM
 ├── index.css / App.css              # Estilos personalizados y utilitarios
 ├── context/
-│   └── PsicolaboralContext.jsx      # Estado global (candidatos, solicitudes, sesión, avisos)
+│   └── PsicolaboralContext.jsx      # Estado global conectado a IndexedDB (candidatos, solicitudes, sesión)
+├── database/
+│   ├── db.js                        # Base de datos IndexedDB (Dexie.js), tablas y datos semilla
+│   └── db.test.js                   # Pruebas de persistencia e inserción en base de datos
 ├── data/
 │   ├── usuarios.js                  # Catálogo de usuarios simulados y función autenticar()
 │   └── usuarios.test.js             # Pruebas del módulo de autenticación
@@ -145,7 +167,7 @@ src/
 
 ---
 
-## 5. Contenidos de Clase Aplicados (Clases 1 a 9)
+## 6. Contenidos de Clase Aplicados (Clases 1 a 9)
 
 | Clase | Contenido Mínimo Exigido | Dónde se Evidencia en el Proyecto |
 |:---:|---|---|
@@ -155,14 +177,14 @@ src/
 | **Clase 5** | Maquetación responsive en las vistas principales. | Sistema de grilla (`col-12 col-md-6 col-lg-3`), menú hamburguesa móvil en `AppNavbar`, `table-responsive`. |
 | **Clase 6** | `useState`, eventos, filtros, búsquedas y renderizado condicional. | Búsqueda en vivo en candidatos y solicitudes; filtros combinados por estado y familia; render condicional por rol (`puedeGestionarCandidatos`, `puedeEvaluar`). |
 | **Clase 7** | Formularios con validación y navegación entre pantallas con React Router. | Rutas declarativas en `App.jsx`, modales `CandidatoFormModal` y `SolicitudFormModal` con validación de obligatoriedad y formato. |
-| **Clase 8** | Integración de vistas en un frontend coherente y recorridos funcionales. | Flujo continuo Candidato → Solicitud → Detalle → Indicador; avisos visuales explícitos de operación simulada en memoria. |
-| **Clase 9** | Pruebas del frontend ejecutadas con Vitest y resultados demostrables. | 9 archivos de test y **36 pruebas unitarias y de integración** pasando al 100% con `npm test`. |
+| **Clase 8** | Integración de vistas en un frontend coherente y recorridos funcionales. | Flujo continuo Candidato → Solicitud → Detalle → Indicador; persistencia en base de datos IndexedDB. |
+| **Clase 9** | Pruebas del frontend ejecutadas con Vitest y resultados demostrables. | 10 archivos de test y **40 pruebas unitarias y de integración** pasando al 100% con `npm test`. |
 
 ---
 
-## 6. Pruebas Automatizadas con Vitest (36 Tests)
+## 7. Pruebas Automatizadas con Vitest (40 Tests)
 
-Para verificar el cumplimiento del estándar de calidad, se diseñó una batería de **36 pruebas unitarias y de integración** que abarcan todos los requerimientos funcionales:
+Para verificar el cumplimiento del estándar de calidad, se diseñó una batería de **40 pruebas unitarias y de integración** que abarcan todos los requerimientos funcionales:
 
 ```bash
 npm test
@@ -172,35 +194,37 @@ npm test
 
 ```
  ✓ src/data/usuarios.test.js (5 tests)
+ ✓ src/database/db.test.js (4 tests)
  ✓ src/components/IndicadorCard.test.jsx (5 tests)
  ✓ src/components/CandidatoCard.test.jsx (4 tests)
- ✓ src/components/SolicitudFormModal.test.jsx (3 tests)
  ✓ src/components/CandidatoFormModal.test.jsx (4 tests)
+ ✓ src/components/SolicitudFormModal.test.jsx (3 tests)
  ✓ src/components/AppNavbar.test.jsx (5 tests)
  ✓ src/pages/SolicitudDetallePage.test.jsx (3 tests)
- ✓ src/tests/integracionFlujo.test.jsx (2 tests)
  ✓ src/components/SolicitudesPanel.test.jsx (5 tests)
+ ✓ src/tests/integracionFlujo.test.jsx (2 tests)
 
- Test Files  9 passed (9)
-      Tests  36 passed (36)
-   Duration  4.33s
+ Test Files  10 passed (10)
+      Tests  40 passed (40)
+   Duration  2.75s
 ```
 
 ### Justificación de Escenarios de Prueba
 
 1. **`usuarios.test.js`:** Comprueba que cada rol posee credenciales válidas, rechaza claves incorrectas y normaliza correos (trim y minúsculas).
-2. **`IndicadorCard.test.jsx`:** Valida que el KPI pinte el valor exacto, aplique variantes cromáticas y admita activación táctil y por teclado (Enter/Espacio).
-3. **`CandidatoCard.test.jsx`:** Verifica pluralización ("1 solicitud" vs "N solicitudes") y renderizado condicional de botones según permisos del rol.
-4. **`SolicitudesPanel.test.jsx`:** Asegura que los filtros por texto, estado y familia operen en conjunto, y comprueba que no se permita finalizar una evaluación sin fecha ni dictamen.
-5. **`CandidatoFormModal.test.jsx`:** Bloquea envíos con campos en blanco y valida formato de correo electrónico antes de registrar al postulante.
-6. **`SolicitudFormModal.test.jsx`:** Verifica que al seleccionar un candidato se autocompleten su cargo y familia, generando la solicitud en estado `Pendiente`.
-7. **`AppNavbar.test.jsx`:** Comprueba la presencia de enlaces React Router, rol del usuario logueado, contador de pendientes y ejecución del logout.
-8. **`SolicitudDetallePage.test.jsx`:** Valida la ruta dinámica `/solicitudes/:id`, la vista 404 de respaldo y la edición de la evaluación.
-9. **`integracionFlujo.test.jsx`:** Simula el recorrido completo del usuario (registro de candidato → creación de solicitud → actualización en el dashboard).
+2. **`db.test.js`:** Valida la inicialización de IndexedDB, siembra de datos, inserción persistente de candidatos, actualización de solicitudes y reseteo.
+3. **`IndicadorCard.test.jsx`:** Valida que el KPI pinte el valor exacto, aplique variantes cromáticas y admita activación táctil y por teclado (Enter/Espacio).
+4. **`CandidatoCard.test.jsx`:** Verifica pluralización ("1 solicitud" vs "N solicitudes") y renderizado condicional de botones según permisos del rol.
+5. **`SolicitudesPanel.test.jsx`:** Asegura que los filtros por texto, estado y familia operen en conjunto, y comprueba que no se permita finalizar una evaluación sin fecha ni dictamen.
+6. **`CandidatoFormModal.test.jsx`:** Bloquea envíos con campos en blanco y valida formato de correo electrónico antes de registrar al postulante.
+7. **`SolicitudFormModal.test.jsx`:** Verifica que al seleccionar un candidato se autocompleten su cargo y familia, generando la solicitud en estado `Pendiente`.
+8. **`AppNavbar.test.jsx`:** Comprueba la presencia de enlaces React Router, rol del usuario logueado, contador de pendientes y ejecución del logout.
+9. **`SolicitudDetallePage.test.jsx`:** Valida la ruta dinámica `/solicitudes/:id`, la vista 404 de respaldo y la edición de la evaluación.
+10. **`integracionFlujo.test.jsx`:** Simula el recorrido completo del usuario (registro de candidato → creación de solicitud → actualización en el dashboard).
 
 ---
 
-## 7. Roles y Permisos en la Aplicación
+## 8. Roles y Permisos en la Aplicación
 
 | Capacidad | Analista | Evaluador | Jefatura | Administrador |
 |---|:---:|:---:|:---:|:---:|
