@@ -1,253 +1,238 @@
 # 🐟 AquaChile · Gestión de Evaluaciones Psicolaborales (MVP VcM)
 
-> **Equipo The Pukekos** · DSY1104 Desarrollo Full Stack II · Duoc UC Sede Puerto Montt · Vinculación con el Medio 2026
-> **Evaluación Parcial N° 2** — Avance frontend React y pruebas unitarias
+> **Equipo The Pukekos** · DSY1104 Desarrollo Full Stack II · Duoc UC Sede Puerto Montt · Vinculación con el Medio 2026  
+> **Evaluación Parcial N° 2 (30%)** — Avance frontend React, React Router y Pruebas Unitarias con Vitest
 
-Aplicación web (frontend) que digitaliza el proceso de **evaluaciones psicolaborales** de AquaChile: registrar candidatos, crear solicitudes de evaluación, hacerles seguimiento por estado y ver indicadores del proceso.
+Aplicación web frontend que digitaliza y agiliza el flujo de **evaluaciones psicolaborales** de AquaChile para cargos operativos y estratégicos: registro de postulantes, creación de solicitudes, control de estados con trazabilidad completa, dictamen psicolaboral e indicadores clave de gestión.
 
-> ⚠️ **Datos 100 % ficticios.** No hay backend ni base de datos todavía (corresponde a la etapa final). Todo vive en memoria del navegador.
+> ⚠️ **Datos 100% Simulados en Memoria y Sesión:** Conforme a las bases de la Evaluación 2, este avance no requiere backend ni base de datos física. Toda la información es ficticia y se gestiona mediante el contexto global de la aplicación.
 
 ---
 
 ## 📑 Índice
 
-1. [El problema](#1-el-problema)
-2. [La solución](#2-la-solución)
-3. [Demo rápida](#3-demo-rápida-cómo-ejecutarlo)
-4. [Funcionalidades y requisitos](#4-funcionalidades-implementadas)
-5. [Roles y permisos](#5-roles-y-permisos)
-6. [Arquitectura del proyecto](#6-arquitectura-del-proyecto)
-7. [Contenidos de clase aplicados (Clases 1–9)](#7-contenidos-de-clase-aplicados-clases-19)
-8. [Pruebas con Vitest](#8-pruebas-con-vitest)
-9. [Datos simulados vs. etapa Full Stack](#9-datos-simulados-vs-etapa-full-stack)
+1. [El Problema y Contexto AquaChile](#1-el-problema-y-contexto-aquachile)
+2. [Solución Propuesta y Flujo](#2-solución-propuesta-y-flujo)
+3. [Cómo Ejecutar el Proyecto Localmente](#3-cómo-ejecutar-el-proyecto-localmente)
+4. [Estructura del Proyecto y Enrutamiento](#4-estructura-del-proyecto-y-enrutamiento)
+5. [Contenidos de Clase Aplicados (Clases 1 a 9)](#5-contenidos-de-clase-aplicados-clases-1-a-9)
+6. [Pruebas Automatizadas con Vitest (36 Tests)](#6-pruebas-automatizadas-con-vitest-36-tests)
+7. [Roles y Permisos en la Aplicación](#7-roles-y-permisos-en-la-aplicación)
+8. [Matriz ERS: Alcance Actual vs. Etapa Full Stack](#8-matriz-ers-alcance-actual-vs-etapa-full-stack)
+9. [Guion de Presentación y Defensa Individual](#9-guion-de-presentación-y-defensa-individual)
 
 ---
 
-## 1. El problema
+## 1. El Problema y Contexto AquaChile
 
-AquaChile necesita evaluar psicolaboralmente a quienes postulan a cargos como jefaturas de centros de cultivo, supervisión de calidad o mantención. Hoy el proceso es difícil de seguir porque:
+AquaChile necesita evaluar las competencias psicolaborales de quienes postulan a faenas críticas: **Jefaturas de Centros de Cultivo**, **Supervisores de Calidad en Plantas**, **Técnicos de Mantención Electromecánica** y **Coordinadores Logísticos**.
 
-- No hay un registro único de candidatos.
-- No se sabe en qué estado está cada evaluación (¿se pidió? ¿se está haciendo? ¿ya hay resultado?).
-- Cuesta saber cuántas evaluaciones están pendientes y quién es responsable de cada una.
-- La jefatura no tiene indicadores a mano para decidir.
-
-## 2. La solución
-
-Un flujo único y trazable:
-
-```
-Candidato  ──►  Solicitud de evaluación  ──►  Seguimiento de estado  ──►  Indicadores
-(registro)      (cargo, responsable,          Pendiente → En proceso      (dashboard
-                 fecha)                        → Finalizada + resultado    para jefatura)
-```
-
-Cada rol ve y puede hacer **solo lo que le corresponde** (analista registra, evaluador evalúa, jefatura consulta).
+**Dificultades históricas detectadas:**
+- **Falta de registro único:** Los antecedentes de los candidatos estaban dispersos en múltiples planillas.
+- **Pérdida de trazabilidad de estados:** Los analistas y jefaturas desconocían si una evaluación estaba pedida, en proceso de entrevista o ya finalizada con informe.
+- **Cierre sin dictamen:** Evaluaciones que se daban por concluidas sin registrar formalmente el resultado de idoneidad y fecha.
+- **Sin indicadores centralizados:** La jefatura de personas no contaba con visibilidad inmediata de solicitudes pendientes o en riesgo de demora.
 
 ---
 
-## 3. Demo rápida: cómo ejecutarlo
+## 2. Solución Propuesta y Flujo
 
-**Requisitos:** Node.js 18+ y npm.
+Implementación de un flujo unificado y navegable en React:
+
+```
+┌─────────────────┐       ┌───────────────────────┐       ┌────────────────────────┐       ┌──────────────────┐
+│   Candidato     │ ────► │ Solicitud Evaluación  │ ────► │  Seguimiento de Estado │ ────► │  Indicadores KPI │
+│  (Ficha y área) │       │ (Cargo, Evaluador)    │       │  Pendiente → En Proceso│       │ (Resumen para la │
+│                 │       │                       │       │  → Finalizada + Dict.  │       │  toma decisión)  │
+└─────────────────┘       └───────────────────────┘       └────────────────────────┘       └──────────────────┘
+```
+
+---
+
+## 3. Cómo Ejecutar el Proyecto Localmente
+
+### Requisitos Previos
+- **Node.js:** Versión 18 o superior instalada.
+- **npm:** Gestor de paquetes incluido con Node.
+
+### Comandos de Ejecución
 
 ```bash
+# 1. Clonar el repositorio
 git clone https://github.com/<usuario>/The-pukekos-aquachile-HTML.git
 cd The-pukekos-aquachile-HTML
+
+# 2. Instalar dependencias
 npm install
-npm run dev          # abre http://localhost:5173
+
+# 3. Iniciar el servidor de desarrollo Vite
+npm run dev
+# Abrir en el navegador: http://localhost:5173
 ```
 
-| Comando | Qué hace |
+| Comando | Descripción |
 |---|---|
-| `npm run dev` | Servidor de desarrollo (Vite) |
-| `npm run build` | Build de producción en `/dist` |
-| `npm run preview` | Sirve el build localmente |
-| `npm run lint` | Revisa el código con ESLint |
-| `npm test` | Ejecuta las pruebas Vitest *(ver [sección 8](#8-pruebas-con-vitest))* |
+| `npm run dev` | Inicia el servidor de desarrollo local (HMR activo). |
+| `npm test` | Ejecuta la suite de 36 pruebas unitarias con Vitest. |
+| `npm run test:watch` | Modo interactivo de pruebas en tiempo real. |
+| `npm run build` | Compila el bundle optimizado para producción en `/dist`. |
+| `npm run preview` | Previsualiza localmente el build de producción. |
 
-### 🔑 Usuarios de prueba (ficticios)
+### 🔑 Usuarios Simulados de Demostración
 
-En el login hay un botón de **autocompletar** para cada rol.
+La pantalla de login incluye botones de **Autocompletar** para probar cada perfil:
 
-| Rol | Correo | Clave |
-|---|---|---|
-| Analista de Reclutamiento | `analista@aquachile.cl` | `analista123` |
-| Profesional Evaluador | `evaluador@aquachile.cl` | `evaluador123` |
-| Jefatura / Contraparte | `jefatura@aquachile.cl` | `jefatura123` |
-| Administrador Académico | `admin@duoc.cl` | `admin123` |
-
----
-
-## 4. Funcionalidades implementadas
-
-| Req. | Funcionalidad | Dónde está |
-|---|---|---|
-| **RF01** | Login simulado por rol, sesión en `sessionStorage`, cierre de sesión | `LoginPage.jsx`, `App.jsx`, `data/usuarios.js` |
-| **RF02** | Registrar candidato (formulario con validación) | `DashboardPage.jsx` (modal) |
-| **RF03** | Editar candidato | `CandidatoCard.jsx` + modal |
-| **RF04/05** | Crear solicitud de evaluación asociada a un candidato (cargo y familia se autocompletan) | `DashboardPage.jsx` (modal) |
-| **RF06** | Listado de solicitudes con candidato, cargo, responsable y estado | `SolicitudesPanel.jsx` |
-| **RF07** | Búsqueda por texto + filtro por estado + filtro por familia de cargo + "limpiar filtros" | `SolicitudesPanel.jsx` |
-| **RF08/09** | Actualizar estado, fecha y resultado de la evaluación (no se puede finalizar sin fecha y resultado) | `SolicitudesPanel.jsx` |
-| **RF10** | Indicadores: total candidatos, pendientes, en proceso, finalizadas (cada tarjeta es clickeable y lleva a la lista filtrada) | `IndicadorCard.jsx` |
-| — | Panel "Requieren atención" ordenado por antigüedad | `DashboardPage.jsx` |
-| — | Búsqueda de candidatos por nombre, cargo o familia | `DashboardPage.jsx` |
-| — | Avisos de confirmación ("Solicitud #104 creada. Quedó en estado Pendiente.") | `DashboardPage.jsx` |
-
-**Detalles de UX que vale la pena mencionar:**
-
-- Los datos simulados están **indicados en pantalla** ("datos simulados", "Ficticio") para no aparentar que se guarda algo real.
-- Estado vacío con mensaje cuando una búsqueda no devuelve resultados.
-- Cierre de modales con la tecla `Esc`.
-- Tarjetas de indicadores accesibles por teclado (`Enter` / `Espacio`).
+| Rol | Correo Electrónico | Contraseña | Permisos Principales |
+|---|---|---|---|
+| **Analista de Reclutamiento** | `analista@aquachile.cl` | `analista123` | Registra/edita candidatos y crea solicitudes. |
+| **Profesional Evaluador** | `evaluador@aquachile.cl` | `evaluador123` | Evalúa, cambia estados y emite dictámenes. |
+| **Jefatura / Contraparte** | `jefatura@aquachile.cl` | `jefatura123` | Vista gerencial de consulta e indicadores. |
+| **Administrador Académico** | `admin@duoc.cl` | `admin123` | Control total del sistema MVP. |
 
 ---
 
-## 5. Roles y permisos
+## 4. Estructura del Proyecto y Enrutamiento
 
-| Acción | Analista | Evaluador | Jefatura | Admin |
-|---|:---:|:---:|:---:|:---:|
-| Ver indicadores y solicitudes | ✅ | ✅ | ✅ | ✅ |
-| Registrar / editar candidatos | ✅ | ❌ | ❌ | ✅ |
-| Crear solicitudes | ✅ | ❌ | ❌ | ✅ |
-| Registrar evaluación y cambiar estado | ❌ | ✅ | ❌ | ✅ |
+### Rutas de la Aplicación (`react-router-dom`)
 
-Se implementa con renderizado condicional (`puedeGestionarCandidatos`, `puedeEvaluar`) calculado a partir del rol.
+| Ruta | Vista / Página | Componentes Involucrados | Propósito |
+|---|---|---|---|
+| `/login` | `LoginPage.jsx` | Selector de roles y credenciales | Autenticación simulada por rol. |
+| `/` | `ResumenPage.jsx` | `IndicadorCard`, tabla "Requieren atención" | Métricas KPI del proceso y accesos directos. |
+| `/candidatos` | `CandidatosPage.jsx` | `CandidatoCard`, `CandidatoFormModal` | Catálogo de postulantes con búsqueda en vivo. |
+| `/solicitudes` | `SolicitudesPage.jsx` | `SolicitudesPanel`, `SolicitudFormModal` | Bandeja de solicitudes con filtros y evaluación rápida. |
+| `/solicitudes/:id` | `SolicitudDetallePage.jsx`| Stepper de progreso, ficha candidato y dictamen | Ficha de trazabilidad individual y evaluación formal. |
+| `*` | `NotFoundPage.jsx` | Alerta y botón de retorno | Gestión amigable de rutas inexistentes (404). |
 
----
-
-## 6. Arquitectura del proyecto
+### Arquitectura de Archivos en `src/`
 
 ```
 src/
-├── main.jsx                  # Punto de entrada (Vite + React 18, StrictMode)
-├── App.jsx                   # Sesión: login ↔ aplicación. Navbar + footer
-├── index.css / App.css       # Estilos propios sobre Bootstrap
+├── main.jsx                         # Punto de entrada Vite con StrictMode
+├── App.jsx                          # Configuración de BrowserRouter y rutas
+├── setupTests.js                    # Configuración global de Vitest y Jest-DOM
+├── index.css / App.css              # Estilos personalizados y utilitarios
+├── context/
+│   └── PsicolaboralContext.jsx      # Estado global (candidatos, solicitudes, sesión, avisos)
 ├── data/
-│   └── usuarios.js           # Usuarios simulados + función autenticar()
+│   ├── usuarios.js                  # Catálogo de usuarios simulados y función autenticar()
+│   └── usuarios.test.js             # Pruebas del módulo de autenticación
+├── components/
+│   ├── AppLayout.jsx                # Layout con Navbar, Toast de aviso y Footer
+│   ├── AppNavbar.jsx                # Barra de navegación responsive con NavLinks activos
+│   ├── AppNavbar.test.jsx           # Pruebas de la barra de navegación
+│   ├── IndicadorCard.jsx            # Tarjeta KPI accesible reutilizable
+│   ├── IndicadorCard.test.jsx       # Pruebas de render y eventos del KPI
+│   ├── CandidatoCard.jsx            # Tarjeta visual del postulante
+│   ├── CandidatoCard.test.jsx       # Pruebas de pluralización y permisos
+│   ├── CandidatoFormModal.jsx       # Modal de registro/edición con validación
+│   ├── CandidatoFormModal.test.jsx  # Pruebas de validación de campos obligatorios
+│   ├── SolicitudFormModal.jsx       # Modal para crear solicitudes
+│   ├── SolicitudFormModal.test.jsx  # Pruebas de autocompletado y creación
+│   ├── SolicitudesPanel.jsx         # Tabla interactiva con filtros y modal rápido
+│   └── SolicitudesPanel.test.jsx    # Pruebas de filtrado, búsqueda y validación de cierre
 ├── pages/
-│   ├── LoginPage.jsx         # Selección de rol + credenciales
-│   └── DashboardPage.jsx     # Estado global del dominio, pestañas y modales
-└── components/
-    ├── AppNavbar.jsx         # Barra superior con usuario y logout
-    ├── IndicadorCard.jsx     # Tarjeta KPI reutilizable
-    ├── CandidatoCard.jsx     # Tarjeta de candidato reutilizable
-    └── SolicitudesPanel.jsx  # Tabla, filtros y modal de evaluación
+│   ├── LoginPage.jsx                # Inicio de sesión con selección de perfil
+│   ├── ResumenPage.jsx              # Dashboard principal con métricas y alertas
+│   ├── CandidatosPage.jsx           # Catálogo y búsqueda de candidatos
+│   ├── SolicitudesPage.jsx          # Bandeja general con sincronización de URL
+│   ├── SolicitudDetallePage.jsx     # Ficha de trazabilidad y evaluación psicológica
+│   ├── SolicitudDetallePage.test.jsx# Pruebas de la vista de detalle y permisos
+│   └── NotFoundPage.jsx             # Vista 404 personalizada
+└── tests/
+    └── integracionFlujo.test.jsx    # Pruebas de integración del flujo completo AquaChile
 ```
-
-**Flujo de datos:** `DashboardPage` es dueño del estado (`candidatos`, `solicitudes`) y lo baja por **props** a los componentes hijos; los hijos devuelven eventos hacia arriba con **callbacks** (`onEditar`, `onCrearSolicitud`, `onActualizarEvaluacion`, `onFiltroEstado`).
-
-```
-App (usuario) ─► DashboardPage (candidatos, solicitudes, vista, filtros)
-                    ├─► IndicadorCard ×4
-                    ├─► CandidatoCard ×N      (.map)
-                    └─► SolicitudesPanel      (.map, filtros, modal)
-```
-
-**Stack:** React 18 · Vite 5 · Bootstrap 5.3 + Bootstrap Icons · ESLint.
-### Validaciones implementadas
-
-| Formulario | Regla |
-|---|---|
-| Login | Credenciales deben coincidir con el rol elegido; mensaje de error |
-| Candidato | Nombre, correo, teléfono y cargo obligatorios |
-| Solicitud | Candidato, cargo y fecha obligatorios |
-| Evaluación | Para pasar a **Finalizada** se exigen fecha y resultado |
-
-### 🚧 Navegación
-
-Hoy las vistas (Resumen / Candidatos / Solicitudes) cambian con `useState('vista')`. **Pendiente migrar a React Router** (`react-router-dom`) con rutas como:
-
-| Ruta | Vista |
-|---|---|
-| `/login` | Login |
-| `/` | Resumen |
-| `/candidatos` | Candidatos |
-| `/solicitudes?estado=Pendiente` | Solicitudes filtradas |
-| `/solicitudes/:id` | Detalle / evaluación |
 
 ---
 
-## 7. Pruebas con Vitest
+## 5. Contenidos de Clase Aplicados (Clases 1 a 9)
 
-> 🚧 **Estado:** configuración y casos por completar antes de la entrega.
+| Clase | Contenido Mínimo Exigido | Dónde se Evidencia en el Proyecto |
+|:---:|---|---|
+| **Clase 1** | Proyecto React con Vite, estructura comprensible y punto de partida VcM. | Configuración en `vite.config.js`, punto de entrada `main.jsx`, estructura modular en `src/`. |
+| **Clase 2** | Uso de Bootstrap 5 para estilos y componentes visuales. | Componentes Bootstrap: badges, cards, modals, alerts, botones `btn-outline-*`, tipografías y tablas. |
+| **Clases 3 y 4** | Componentes funcionales, props, datos en arreglos y renderizado con `.map()`. | `IndicadorCard`, `CandidatoCard`, `SolicitudesPanel`; arreglos mapeados con `key` única. |
+| **Clase 5** | Maquetación responsive en las vistas principales. | Sistema de grilla (`col-12 col-md-6 col-lg-3`), menú hamburguesa móvil en `AppNavbar`, `table-responsive`. |
+| **Clase 6** | `useState`, eventos, filtros, búsquedas y renderizado condicional. | Búsqueda en vivo en candidatos y solicitudes; filtros combinados por estado y familia; render condicional por rol (`puedeGestionarCandidatos`, `puedeEvaluar`). |
+| **Clase 7** | Formularios con validación y navegación entre pantallas con React Router. | Rutas declarativas en `App.jsx`, modales `CandidatoFormModal` y `SolicitudFormModal` con validación de obligatoriedad y formato. |
+| **Clase 8** | Integración de vistas en un frontend coherente y recorridos funcionales. | Flujo continuo Candidato → Solicitud → Detalle → Indicador; avisos visuales explícitos de operación simulada en memoria. |
+| **Clase 9** | Pruebas del frontend ejecutadas con Vitest y resultados demostrables. | 9 archivos de test y **36 pruebas unitarias y de integración** pasando al 100% con `npm test`. |
 
-### Instalación
+---
+
+## 6. Pruebas Automatizadas con Vitest (36 Tests)
+
+Para verificar el cumplimiento del estándar de calidad, se diseñó una batería de **36 pruebas unitarias y de integración** que abarcan todos los requerimientos funcionales:
 
 ```bash
-npm i -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event
+npm test
 ```
 
-`vite.config.js`:
+### Resumen de Ejecución Comprobada
 
-```js
-test: { environment: 'jsdom', globals: true, setupFiles: './src/setupTests.js' }
+```
+ ✓ src/data/usuarios.test.js (5 tests)
+ ✓ src/components/IndicadorCard.test.jsx (5 tests)
+ ✓ src/components/CandidatoCard.test.jsx (4 tests)
+ ✓ src/components/SolicitudFormModal.test.jsx (3 tests)
+ ✓ src/components/CandidatoFormModal.test.jsx (4 tests)
+ ✓ src/components/AppNavbar.test.jsx (5 tests)
+ ✓ src/pages/SolicitudDetallePage.test.jsx (3 tests)
+ ✓ src/tests/integracionFlujo.test.jsx (2 tests)
+ ✓ src/components/SolicitudesPanel.test.jsx (5 tests)
+
+ Test Files  9 passed (9)
+      Tests  36 passed (36)
+   Duration  4.33s
 ```
 
-`src/setupTests.js`: `import '@testing-library/jest-dom'`
-`package.json`: `"test": "vitest run"`, `"test:watch": "vitest"`, `"coverage": "vitest run --coverage"`
+### Justificación de Escenarios de Prueba
 
-### Escenarios propuestos (y por qué)
-
-| # | Archivo | Qué comprueba | Por qué importa para VcM |
-|---|---|---|---|
-| 1 | `data/usuarios.test.js` | `autenticar` acepta credenciales válidas, rechaza clave o rol incorrecto, ignora mayúsculas/espacios en el correo | Cada rol accede solo a lo suyo |
-| 2 | `IndicadorCard.test.jsx` | Muestra título y valor; llama `onClick` al hacer clic; sin `onClick` no es botón | Indicadores confiables y navegables |
-| 3 | `CandidatoCard.test.jsx` | Pluraliza "1 solicitud / 2 solicitudes"; oculta botones si `puedeGestionarCandidatos=false` | Permisos por rol |
-| 4 | `SolicitudesPanel.test.jsx` | Filtra por estado, por texto y por familia; muestra "No hay solicitudes" y "Limpiar filtros" | Seguimiento del proceso |
-| 5 | `SolicitudesPanel.test.jsx` | No permite **Finalizada** sin fecha/resultado y muestra el error | Trazabilidad e integridad de datos |
-| 6 | `DashboardPage.test.jsx` | Crear solicitud: queda **Pendiente**, aparece en la lista y sube el contador del indicador | Flujo candidato → solicitud → indicador |
-
-> 
-## 8. Datos simulados vs. etapa Full Stack
-
-| Hoy (Evaluación 2) | Siguiente etapa |
-|---|---|
-| Datos iniciales en arreglos dentro de `DashboardPage.jsx` | Base de datos relacional |
-| Estado en memoria: **al recargar se reinician** los datos | Persistencia real vía API |
-| Login simulado con usuarios fijos en el frontend | Autenticación y autorización en backend (hash, JWT/sesión) |
-| IDs generados en el cliente (`Date.now()`, `max+1`) | IDs generados por la BD |
-| Roles controlados solo en la interfaz | Roles validados en el servidor |
-| Sin envío de correos / notificaciones | Notificaciones al evaluador |
-| Sin exportación de informes | Reportes descargables |
-
-La sesión sí se mantiene al refrescar (`sessionStorage`), pero **los candidatos y solicitudes creados no**. Es una limitación conocida del MVP, no un error.
+1. **`usuarios.test.js`:** Comprueba que cada rol posee credenciales válidas, rechaza claves incorrectas y normaliza correos (trim y minúsculas).
+2. **`IndicadorCard.test.jsx`:** Valida que el KPI pinte el valor exacto, aplique variantes cromáticas y admita activación táctil y por teclado (Enter/Espacio).
+3. **`CandidatoCard.test.jsx`:** Verifica pluralización ("1 solicitud" vs "N solicitudes") y renderizado condicional de botones según permisos del rol.
+4. **`SolicitudesPanel.test.jsx`:** Asegura que los filtros por texto, estado y familia operen en conjunto, y comprueba que no se permita finalizar una evaluación sin fecha ni dictamen.
+5. **`CandidatoFormModal.test.jsx`:** Bloquea envíos con campos en blanco y valida formato de correo electrónico antes de registrar al postulante.
+6. **`SolicitudFormModal.test.jsx`:** Verifica que al seleccionar un candidato se autocompleten su cargo y familia, generando la solicitud en estado `Pendiente`.
+7. **`AppNavbar.test.jsx`:** Comprueba la presencia de enlaces React Router, rol del usuario logueado, contador de pendientes y ejecución del logout.
+8. **`SolicitudDetallePage.test.jsx`:** Valida la ruta dinámica `/solicitudes/:id`, la vista 404 de respaldo y la edición de la evaluación.
+9. **`integracionFlujo.test.jsx`:** Simula el recorrido completo del usuario (registro de candidato → creación de solicitud → actualización en el dashboard).
 
 ---
 
-## 9. Guion de presentación (30 min)
+## 7. Roles y Permisos en la Aplicación
 
-> Cada integrante debe poder explicar **cualquier** parte del código: la nota de la presentación es individual (60 %).
+| Capacidad | Analista | Evaluador | Jefatura | Administrador |
+|---|:---:|:---:|:---:|:---:|
+| Ver Dashboard e Indicadores KPI | ✅ | ✅ | ✅ | ✅ |
+| Consultar solicitudes y filtros | ✅ | ✅ | ✅ | ✅ |
+| Registrar y editar candidatos | ✅ | ❌ | ❌ | ✅ |
+| Crear solicitudes de evaluación | ✅ | ❌ | ❌ | ✅ |
+| Actualizar estado y dictaminar evaluación | ❌ | ✅ | ❌ | ✅ |
 
-| Min | Bloque | Qué mostrar / decir |
+---
+
+## 8. Matriz ERS: Alcance Actual vs. Etapa Full Stack
+
+Para más detalles, consultar el documento [docs/ERS.md](docs/ERS.md).
+
+| Característica | Avance Actual (Evaluación 2 - Frontend) | Etapa Final (Full Stack) |
 |---|---|---|
-| 0–3 | **Problema y alcance** | Problema de AquaChile (sección 1), qué resolvemos hoy y qué queda para Full Stack |
-| 3–6 | **Arquitectura** | Árbol de `src/`, quién tiene el estado, cómo bajan las props y suben los eventos |
-| 6–16 | **Demo en vivo** | Ver recorrido abajo |
-| 16–23 | **Código** | `.map()`, props, `useState`, condicionales, validaciones, Bootstrap responsive (ver tabla) |
-| 23–28 | **Pruebas Vitest** | Ejecutar `npm test`, explicar 2–3 escenarios y qué pasa si falla uno |
-| 28–30 | **Cierre y preguntas** | Datos simulados vs. pendientes, próximos pasos |
+| **Almacenamiento** | `sessionStorage` y memoria volátil (aislado en navegador) | Base de datos relacional (PostgreSQL / MySQL) |
+| **Autenticación** | Usuarios predefinidos en frontend | JWT / Cookies seguras emitidas por backend |
+| **Reglas de Negocio** | Validadas en React mediante estados y formularios | Validadas en controladores y servicios del servidor |
+| **Informes** | Observaciones y dictamen en pantalla | Generación y descarga de informes en PDF |
+| **Notificaciones** | Mensajes Toast temporales en pantalla | Correos automáticos enviados por SMTP |
 
-### Recorrido de la demo (10 min)
+---
 
-1. **Login como Analista** → mostrar que otros roles tienen otras credenciales.
-2. **Resumen:** indicadores + "Requieren atención".
-3. **Candidatos:** buscar "calidad" → editar un candidato.
-4. **Registrar candidato:** probar enviarlo vacío (error de validación) y luego completo → aviso verde.
-5. **Nueva solicitud** desde la tarjeta del candidato → cargo y familia se autocompletan → queda *Pendiente*.
-6. **Solicitudes:** filtrar por estado y familia, buscar por evaluador, limpiar filtros.
-7. **Cerrar sesión → entrar como Evaluador:** ya no puede crear candidatos pero sí evaluar.
-8. **Evaluar:** intentar **Finalizada** sin resultado (error) → completar → el **indicador cambia**.
-9. **Entrar como Jefatura:** solo consulta. Redimensionar la ventana para mostrar lo responsive.
+## 9. Guion de Presentación y Defensa Individual
 
-### Qué mostrar en el código
-| Tema | Archivo y línea de referencia |
-|---|---|
-| Props y reutilización | `CandidatoCard.jsx`, `IndicadorCard.jsx` (prop `variante` con valor por defecto) |
-| `.map()` con `key` | `DashboardPage.jsx` → `candidatosFiltrados.map`; `SolicitudesPanel.jsx` → `solicitudesFiltradas.map` |
-| `useState` y eventos | `DashboardPage.jsx` (`busquedaCand`, `vista`, `formCandidato`) |
-| Filtro combinado | `SolicitudesPanel.jsx` → `solicitudesFiltradas` |
-| Renderizado condicional | `puedeGestionarCandidatos &&`, estado vacío, `aviso &&` |
-| Validación | `guardarCandidato`, `guardarSolicitud`, `guardarEvaluacion` |
-| Responsive | Clases `col-*`, `table-responsive`, `flex-md-row` |
+Cada integrante del equipo debe estar preparado para explicar y defender cualquier parte del código:
 
+### Distribución Recomendada para la Defensa en Vivo (30 Minutos)
+
+1. **Problema y Alcance (5 min):** Explicar la problemática de AquaChile, el por qué del flujo `Candidato → Solicitud → Evaluación → Indicador`, y el uso de datos simulados en memoria.
+2. **Arquitectura y React Router (10 min):** Mostrar en pantalla la navegación entre `/`, `/candidatos`, `/solicitudes` y `/solicitudes/:id`, explicando el uso de `PsicolaboralContext` para compartir el estado.
+3. **Componentes, Props y Hooks (8 min):** Mostrar en código cómo `CandidatoCard`, `IndicadorCard` y `SolicitudesPanel` reciben props y usan `.map()`, cómo operan los formularios con validación y cómo se aplica el renderizado condicional según el rol activo.
+4. **Ejecución y Justificación de Pruebas Vitest (7 min):** Abrir la terminal, ejecutar `npm test`, mostrar el paso exitoso de las 36 pruebas y explicar qué escenario valida cada suite.
