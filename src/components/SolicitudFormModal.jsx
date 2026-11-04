@@ -108,8 +108,11 @@ export default function SolicitudFormModal({
               )}
 
               <div className="mb-3">
-                <label className="form-label fw-semibold small">Candidato Postulante *</label>
+                <label htmlFor="modal-candidato-select" className="form-label fw-semibold small">
+                  Candidato Postulante *
+                </label>
                 <select
+                  id="modal-candidato-select"
                   className="form-select"
                   value={form.candidatoId}
                   onChange={(e) => handleCambioCandidato(e.target.value)}
@@ -125,8 +128,11 @@ export default function SolicitudFormModal({
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-semibold small">Cargo a Evaluar *</label>
+                <label htmlFor="modal-cargo-input" className="form-label fw-semibold small">
+                  Cargo a Evaluar *
+                </label>
                 <input
+                  id="modal-cargo-input"
                   type="text"
                   className="form-control"
                   value={form.cargo}
@@ -136,8 +142,11 @@ export default function SolicitudFormModal({
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-semibold small">Familia de Cargo *</label>
+                <label htmlFor="modal-familia-select" className="form-label fw-semibold small">
+                  Familia de Cargo *
+                </label>
                 <select
+                  id="modal-familia-select"
                   className="form-select"
                   value={form.familiaCargo}
                   onChange={(e) => setForm({ ...form, familiaCargo: e.target.value })}
@@ -152,8 +161,11 @@ export default function SolicitudFormModal({
 
               <div className="row g-2 mb-3">
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">Fecha de Solicitud *</label>
+                  <label htmlFor="modal-fecha-sol" className="form-label fw-semibold small">
+                    Fecha de Solicitud *
+                  </label>
                   <input
+                    id="modal-fecha-sol"
                     type="date"
                     className="form-control"
                     value={form.fechaSolicitud}
@@ -162,8 +174,11 @@ export default function SolicitudFormModal({
                   />
                 </div>
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">Responsable Evaluador *</label>
+                  <label htmlFor="modal-responsable-select" className="form-label fw-semibold small">
+                    Responsable Evaluador *
+                  </label>
                   <select
+                    id="modal-responsable-select"
                     className="form-select"
                     value={form.responsable}
                     onChange={(e) => setForm({ ...form, responsable: e.target.value })}
@@ -178,10 +193,11 @@ export default function SolicitudFormModal({
               </div>
 
               <div className="mb-2">
-                <label className="form-label fw-semibold small">
+                <label htmlFor="modal-obs-input" className="form-label fw-semibold small">
                   Observaciones / Requerimientos Específicos
                 </label>
                 <textarea
+                  id="modal-obs-input"
                   className="form-control"
                   rows="3"
                   placeholder="Ej: Evaluar liderazgo bajo condiciones de aislamiento y toma de decisiones..."

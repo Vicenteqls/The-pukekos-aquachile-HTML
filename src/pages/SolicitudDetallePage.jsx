@@ -273,10 +273,11 @@ export default function SolicitudDetallePage() {
               {modoEdicion && puedeEvaluar ? (
                 <form onSubmit={handleGuardar}>
                   <div className="mb-3">
-                    <label className="form-label fw-semibold small">
+                    <label htmlFor="detalle-estado" className="form-label fw-semibold small">
                       Estado del Proceso *
                     </label>
                     <select
+                      id="detalle-estado"
                       className="form-select"
                       value={form.estado}
                       onChange={(e) =>
@@ -291,11 +292,12 @@ export default function SolicitudDetallePage() {
 
                   <div className="row g-2 mb-3">
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="detalle-fecha" className="form-label fw-semibold small">
                         Fecha de Evaluación{' '}
                         {form.estado === 'Finalizada' && '*'}
                       </label>
                       <input
+                        id="detalle-fecha"
                         type="date"
                         className="form-control"
                         value={form.fechaEvaluacion}
@@ -305,11 +307,12 @@ export default function SolicitudDetallePage() {
                       />
                     </div>
                     <div className="col-12 col-md-6">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="detalle-resultado" className="form-label fw-semibold small">
                         Resultado de Idoneidad{' '}
                         {form.estado === 'Finalizada' && '*'}
                       </label>
                       <select
+                        id="detalle-resultado"
                         className="form-select"
                         value={form.resultadoEvaluacion}
                         onChange={(e) =>
@@ -332,10 +335,11 @@ export default function SolicitudDetallePage() {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label fw-semibold small">
+                    <label htmlFor="detalle-obs" className="form-label fw-semibold small">
                       Informe / Observaciones Psicológicas
                     </label>
                     <textarea
+                      id="detalle-obs"
                       className="form-control"
                       rows="4"
                       placeholder="Indique competencias evaluadas, tests proyectivos, fortalezas y brechas..."

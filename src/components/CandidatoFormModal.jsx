@@ -109,8 +109,11 @@ export default function CandidatoFormModal({
               )}
 
               <div className="mb-3">
-                <label className="form-label fw-semibold small">Nombre Completo *</label>
+                <label htmlFor="cand-nombre" className="form-label fw-semibold small">
+                  Nombre Completo *
+                </label>
                 <input
+                  id="cand-nombre"
                   type="text"
                   className="form-control"
                   placeholder="Ej: Rodrigo Andrés Valenzuela"
@@ -122,8 +125,11 @@ export default function CandidatoFormModal({
 
               <div className="row g-2 mb-3">
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">Correo Electrónico *</label>
+                  <label htmlFor="cand-correo" className="form-label fw-semibold small">
+                    Correo Electrónico *
+                  </label>
                   <input
+                    id="cand-correo"
                     type="email"
                     className="form-control"
                     placeholder="nombre@ejemplo.cl"
@@ -133,8 +139,11 @@ export default function CandidatoFormModal({
                   />
                 </div>
                 <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold small">Teléfono de Contacto *</label>
+                  <label htmlFor="cand-telefono" className="form-label fw-semibold small">
+                    Teléfono de Contacto *
+                  </label>
                   <input
+                    id="cand-telefono"
                     type="tel"
                     className="form-control"
                     placeholder="+56 9 1234 5678"
@@ -146,8 +155,11 @@ export default function CandidatoFormModal({
               </div>
 
               <div className="mb-3">
-                <label className="form-label fw-semibold small">Cargo al que Postula *</label>
+                <label htmlFor="cand-cargo" className="form-label fw-semibold small">
+                  Cargo al que Postula *
+                </label>
                 <input
+                  id="cand-cargo"
                   type="text"
                   className="form-control"
                   placeholder="Ej: Encargado de Centro de Mar"
@@ -158,8 +170,11 @@ export default function CandidatoFormModal({
               </div>
 
               <div className="mb-2">
-                <label className="form-label fw-semibold small">Familia de Cargo *</label>
+                <label htmlFor="cand-familia" className="form-label fw-semibold small">
+                  Familia de Cargo *
+                </label>
                 <select
+                  id="cand-familia"
                   className="form-select"
                   value={form.familiaCargo}
                   onChange={(e) => setForm({ ...form, familiaCargo: e.target.value })}

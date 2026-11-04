@@ -308,10 +308,11 @@ export default function SolicitudesPanel({
 
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="eval-panel-estado" className="form-label fw-semibold small">
                         Estado de la Solicitud (RF08)
                       </label>
                       <select
+                        id="eval-panel-estado"
                         className="form-select"
                         disabled={!puedeEvaluar}
                         value={formEval.estado}
@@ -326,10 +327,11 @@ export default function SolicitudesPanel({
                     </div>
 
                     <div className="col-md-6">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="eval-panel-fecha" className="form-label fw-semibold small">
                         Fecha de Evaluación (RF09)
                       </label>
                       <input
+                        id="eval-panel-fecha"
                         type="date"
                         className="form-control"
                         disabled={!puedeEvaluar}
@@ -341,10 +343,11 @@ export default function SolicitudesPanel({
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="eval-panel-resultado" className="form-label fw-semibold small">
                         Resultado General de Evaluación (RF09)
                       </label>
                       <select
+                        id="eval-panel-resultado"
                         className="form-select"
                         disabled={!puedeEvaluar}
                         value={formEval.resultadoEvaluacion}
@@ -365,10 +368,11 @@ export default function SolicitudesPanel({
                     </div>
 
                     <div className="col-12">
-                      <label className="form-label fw-semibold small">
+                      <label htmlFor="eval-panel-obs" className="form-label fw-semibold small">
                         Observaciones Psicolaborales / Antecedentes
                       </label>
                       <textarea
+                        id="eval-panel-obs"
                         rows="3"
                         className="form-control"
                         disabled={!puedeEvaluar}
