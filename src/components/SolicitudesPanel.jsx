@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 export default function SolicitudesPanel({
   solicitudes,
   candidatos,
   onActualizarEvaluacion,
   puedeEvaluar,
-  filtroEstado,
+  filtroEstado = 'Todos',
   onFiltroEstado,
   abrirSolicitudId,
   onSolicitudAbierta
@@ -23,7 +24,7 @@ export default function SolicitudesPanel({
   })
   const [errorEval, setErrorEval] = useState('')
 
-  // Abre directamente una solicitud (viene desde "Requieren atención")
+  // Abre directamente una solicitud (viene desde "Requieren atención" o parámetro externo)
   useEffect(() => {
     if (abrirSolicitudId) {
       const sol = solicitudes.find((x) => x.id === abrirSolicitudId)
@@ -119,6 +120,7 @@ export default function SolicitudesPanel({
                 placeholder="Buscar candidato, cargo o evaluador..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
+                aria-label="Buscar solicitudes"
               />
             </div>
           </div>
@@ -127,6 +129,7 @@ export default function SolicitudesPanel({
               className="form-select form-select-sm"
               value={filtroFamilia}
               onChange={(e) => setFiltroFamilia(e.target.value)}
+              aria-label="Filtrar por familia"
             >
               {familiasDisponibles.map((fam) => (
                 <option key={fam} value={fam}>
@@ -146,7 +149,7 @@ export default function SolicitudesPanel({
                 key={est}
                 type="button"
                 className={`btn btn-sm rounded-pill ${filtroEstado === est ? 'btn-primary' : 'btn-outline-secondary'}`}
-                onClick={() => onFiltroEstado(est)}
+                onClick={() => onFiltroEstado && onFiltroEstado(est)}
               >
                 {est} <span className="badge bg-white text-dark ms-1">{n}</span>
               </button>
@@ -176,8 +179,15 @@ export default function SolicitudesPanel({
                   <td colSpan="8" className="text-center py-4 text-muted">
                     <i className="bi bi-inbox fs-2 d-block mb-1"></i>
                     No hay solicitudes con estos filtros.{' '}
-                    <button type="button" className="btn btn-link btn-sm p-0 align-baseline"
-                      onClick={() => { setBusqueda(''); onFiltroEstado('Todos'); setFiltroFamilia('Todas') }}>
+                    <button
+                      type="button"
+                      className="btn btn-link btn-sm p-0 align-baseline"
+                      onClick={() => {
+                        setBusqueda('')
+                        onFiltroEstado && onFiltroEstado('Todos')
+                        setFiltroFamilia('Todas')
+                      }}
+                    >
                       Limpiar filtros
                     </button>
                   </td>
@@ -220,14 +230,23 @@ export default function SolicitudesPanel({
                         )}
                       </td>
                       <td className="text-end pe-3">
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-primary"
-                          onClick={() => abrirModalEvaluacion(sol)}
-                        >
-                          <i className="bi bi-eye me-1"></i>
-                          {puedeEvaluar ? 'Gestionar / Evaluar' : 'Ver Detalle'}
-                        </button>
+                        <div className="d-flex justify-content-end gap-1">
+                          <Link
+                            to={`/solicitudes/${sol.id}`}
+                            className="btn btn-sm btn-outline-secondary"
+                            title="Ver ficha completa"
+                          >
+                            <i className="bi bi-eye"></i>
+                          </Link>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => abrirModalEvaluacion(sol)}
+                          >
+                            <i className="bi bi-pencil-square me-1"></i>
+                            {puedeEvaluar ? 'Gestionar / Evaluar' : 'Detalle'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -244,6 +263,8 @@ export default function SolicitudesPanel({
           className="modal d-block"
           style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
           tabIndex="-1"
+          role="dialog"
+          aria-modal="true"
         >
           <div className="modal-dialog modal-lg modal-dialog-centered">
             <div className="modal-content border-0 shadow">
@@ -255,6 +276,7 @@ export default function SolicitudesPanel({
                   type="button"
                   className="btn-close btn-close-white"
                   onClick={() => setSolicitudActiva(null)}
+                  aria-label="Cerrar"
                 ></button>
               </div>
               <form onSubmit={guardarEvaluacion}>
@@ -281,7 +303,7 @@ export default function SolicitudesPanel({
                   </div>
 
                   {errorEval && (
-                    <div className="alert alert-danger py-2 small">{errorEval}</div>
+                    <div className="alert alert-danger py-2 small" role="alert">{errorEval}</div>
                   )}
 
                   <div className="row g-3">

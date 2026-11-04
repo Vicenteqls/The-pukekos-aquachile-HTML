@@ -1,52 +1,34 @@
-import { useState } from 'react'
-import './App.css'
-import AppNavbar from './components/AppNavbar'
-import DashboardPage from './pages/DashboardPage'
+import React from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { PsicolaboralProvider } from './context/PsicolaboralContext'
+import AppLayout from './components/AppLayout'
 import LoginPage from './pages/LoginPage'
+import ResumenPage from './pages/ResumenPage'
+import CandidatosPage from './pages/CandidatosPage'
+import SolicitudesPage from './pages/SolicitudesPage'
+import SolicitudDetallePage from './pages/SolicitudDetallePage'
+import NotFoundPage from './pages/NotFoundPage'
+import './App.css'
 
-const CLAVE_SESION = 'aquachile_usuario'
-
-function leerSesion() {
-  try {
-    return JSON.parse(sessionStorage.getItem(CLAVE_SESION))
-  } catch {
-    return null
-  }
-}
-
-function App() {
-  // RF01: cada rol inicia sesión por separado (usuarios simulados)
-  const [usuario, setUsuario] = useState(leerSesion)
-
-  const handleLogin = (u) => {
-    const { clave: _clave, ...seguro } = u
-    try { sessionStorage.setItem(CLAVE_SESION, JSON.stringify(seguro)) } catch { /* sin storage */ }
-    setUsuario(seguro)
-  }
-
-  const handleLogout = () => {
-    try { sessionStorage.removeItem(CLAVE_SESION) } catch { /* sin storage */ }
-    setUsuario(null)
-  }
-
-  if (!usuario) return <LoginPage onLogin={handleLogin} />
-
+export default function App() {
   return (
-    <div className="min-vh-100 d-flex flex-column">
-      <AppNavbar usuario={usuario} onLogout={handleLogout} />
-      <main className="flex-grow-1 py-4">
-        <DashboardPage rolActual={usuario.rol} />
-      </main>
-      <footer className="bg-white border-top py-3 mt-auto">
-        <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small">
-          <span>
-            <strong>AquaChile</strong> · MVP Académico Evaluación Psicolaboral (Datos Ficticios)
-          </span>
-          <span>DSY1104 Full Stack II · Duoc UC Sede Puerto Montt (VCM 2026)</span>
-        </div>
-      </footer>
-    </div>
+    <PsicolaboralProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Ruta pública de Autenticación */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Rutas protegidas con Layout común (Navbar + Notificaciones + Footer) */}
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<ResumenPage />} />
+            <Route path="/resumen" element={<Navigate to="/" replace />} />
+            <Route path="/candidatos" element={<CandidatosPage />} />
+            <Route path="/solicitudes" element={<SolicitudesPage />} />
+            <Route path="/solicitudes/:id" element={<SolicitudDetallePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </PsicolaboralProvider>
   )
 }
-
-export default App

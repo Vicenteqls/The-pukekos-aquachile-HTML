@@ -1,14 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { USUARIOS, autenticar } from '../data/usuarios'
+import { usePsicolaboral } from '../context/PsicolaboralContext'
 
 export default function LoginPage({ onLogin }) {
+  const { usuario, login } = usePsicolaboral()
+  const navigate = useNavigate()
+
   const [rolSel, setRolSel] = useState(USUARIOS[0].rol)
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
   const [verClave, setVerClave] = useState(false)
   const [error, setError] = useState('')
 
-  const usuarioSel = USUARIOS.find((u) => u.rol === rolSel)
+  useEffect(() => {
+    if (usuario) {
+      navigate('/', { replace: true })
+    }
+  }, [usuario, navigate])
+
+  const usuarioSel = USUARIOS.find((u) => u.rol === rolSel) || USUARIOS[0]
 
   const elegirRol = (rol) => {
     setRolSel(rol)
@@ -19,12 +30,14 @@ export default function LoginPage({ onLogin }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    const usuario = autenticar(rolSel, correo, clave)
-    if (!usuario) {
+    const authed = autenticar(rolSel, correo, clave)
+    if (!authed) {
       setError(`Credenciales incorrectas para el rol "${rolSel}".`)
       return
     }
-    onLogin(usuario)
+    if (onLogin) onLogin(authed)
+    login(authed)
+    navigate('/', { replace: true })
   }
 
   const autocompletar = () => {
