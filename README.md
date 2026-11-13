@@ -7,6 +7,17 @@ Aplicación web frontend que digitaliza y agiliza el flujo de **evaluaciones psi
 
 > 🗄️ **Base de Datos Integrada:** La aplicación cuenta con una **Base de Datos real en el navegador (IndexedDB con Dexie.js)** llamada `AquaChilePsicolaboral_DB`, que persiste candidatos y solicitudes entre recargas de página y sesiones. Además, se incluye el modelo relacional SQL en [`database/schema.sql`](database/schema.sql) para la etapa de backend.
 
+## 📚 Documentación de entrega
+
+La entrega del proyecto incluye la documentación requerida para la evaluación de AquaChile. Los documentos principales se encuentran en la carpeta [`docs/`](docs/):
+
+- [ERS.md](docs/ERS.md) — Especificación de requisitos del sistema.
+- [manual-de-usuario.md](docs/manual-de-usuario.md) — Guía de uso del MVP.
+- [documentacion-apis.md](docs/documentacion-apis.md) — Propuesta de API REST y contratos del backend.
+- [apis-e-integracion.md](docs/apis-e-integracion.md) — Arquitectura, seguridad e integración backend/frontend.
+- [guion-presentacion.md](docs/guion-presentacion.md) — Guion para la defensa oral y preguntas abiertas.
+- [informe-pruebas.md](docs/informe-pruebas.md) — Evidencia de pruebas funcionales y calidad del software.
+
 ---
 
 ## 📑 Índice

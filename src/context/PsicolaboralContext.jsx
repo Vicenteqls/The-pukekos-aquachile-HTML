@@ -118,7 +118,8 @@ export function PsicolaboralProvider({ children }) {
   const cerrarAviso = () => setAviso(null)
 
   const login = (u) => {
-    const { clave: _clave, ...seguro } = u
+    const seguro = { ...u }
+    delete seguro.clave
     try {
       sessionStorage.setItem(CLAVE_SESION, JSON.stringify(seguro))
     } catch {
