@@ -46,3 +46,169 @@ body {
 }
 
 .btn, .nav-link { min-height: 38px; }
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767.98px) {
+  .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .navbar-collapse {
+    padding-top: 0.75rem;
+  }
+
+  .navbar-collapse .navbar-nav {
+    gap: 0.25rem !important;
+  }
+
+  .navbar-collapse .nav-link,
+  .navbar-collapse .btn {
+    min-height: 44px;
+  }
+
+  .navbar-collapse > .d-flex {
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  main.flex-grow-1 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+
+  .container {
+    --bs-gutter-x: 1.25rem;
+  }
+
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive > table {
+    min-width: 680px;
+  }
+
+  .modal.d-block {
+    overflow-y: auto;
+  }
+
+  .modal-dialog {
+    margin: 0.75rem;
+  }
+
+  .modal-content {
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+  }
+
+  footer .container {
+    align-items: stretch !important;
+    text-align: center;
+  }
+
+  footer .container > div:last-child {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .login-wrapper {
+    align-items: flex-start !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .login-wrapper .container {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .login-wrapper .card .row > [class*='col-'] {
+    padding: 1rem !important;
+  }
+
+  .login-wrapper .card .border-end {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--bs-border-color) !important;
+  }
+
+  .login-wrapper [role='radio'] {
+    min-height: 44px;
+  }
+
+  .container > .d-flex.flex-column.flex-md-row > .d-flex.gap-2 {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .container > .d-flex.flex-column.flex-md-row > .d-flex.gap-2 > .btn,
+  .container > .d-flex.flex-column.flex-md-row > .btn {
+    width: 100%;
+  }
+
+  .card-header.d-flex {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .card-header.d-flex > .btn {
+    width: 100%;
+  }
+
+  .table-responsive > table {
+    min-width: 620px;
+  }
+
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+
+  .modal-content {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .modal-header,
+  .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .modal-footer > .btn {
+    flex: 1 1 auto;
+  }
+
+  .list-group-item.d-flex {
+    align-items: flex-start !important;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
