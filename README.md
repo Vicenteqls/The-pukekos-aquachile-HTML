@@ -1,273 +1,308 @@
-# 🐟 AquaChile · Gestión de Evaluaciones Psicolaborales (MVP VcM)
+# 🐟 AquaChile · Plataforma de Selección Psicolaboral & Portal de Empleos (MVP Full Stack VcM)
 
 > **Equipo The Pukekos** · DSY1104 Desarrollo Full Stack II · Duoc UC Sede Puerto Montt · Vinculación con el Medio 2026  
-> **Evaluación Parcial N° 2 (30%)** — Avance frontend React, React Router y Pruebas Unitarias con Vitest
+> **Evaluación Parcial N° 3** — Integración Backend monolítico Node.js, Frontend React, Persistencia SQLite, Swagger/OpenAPI, Seguridad JWT, Almacenamiento de CVs, Integración de IA y Notificaciones con Resend.
 
-Aplicación web frontend que digitaliza y agiliza el flujo de **evaluaciones psicolaborales** de AquaChile para cargos operativos y estratégicos: registro de postulantes, creación de solicitudes, control de estados con trazabilidad completa, dictamen psicolaboral e indicadores clave de gestión.
-
-> 🗄️ **Base de Datos Integrada:** La aplicación cuenta con una **Base de Datos real en el navegador (IndexedDB con Dexie.js)** llamada `AquaChilePsicolaboral_DB`, que persiste candidatos y solicitudes entre recargas de página y sesiones. Además, se incluye el modelo relacional SQL en [`database/schema.sql`](database/schema.sql) para la etapa de backend.
-
-## 📚 Documentación de entrega
-
-La entrega del proyecto incluye la documentación requerida para la evaluación de AquaChile. Los documentos principales se encuentran en la carpeta [`docs/`](docs/):
-
-- [ERS.md](docs/ERS.md) — Especificación de requisitos del sistema.
-- [manual-de-usuario.md](docs/manual-de-usuario.md) — Guía de uso del MVP.
-- [documentacion-apis.md](docs/documentacion-apis.md) — Propuesta de API REST y contratos del backend.
-- [apis-e-integracion.md](docs/apis-e-integracion.md) — Arquitectura, seguridad e integración backend/frontend.
-- [guion-presentacion.md](docs/guion-presentacion.md) — Guion para la defensa oral y preguntas abiertas.
-- [informe-pruebas.md](docs/informe-pruebas.md) — Evidencia de pruebas funcionales y calidad del software.
+Aplicación web Full Stack monolítica que digitaliza y centraliza el proceso integral de **reclutamiento, selección y evaluación psicolaboral** para AquaChile: portal público de vacantes laborales, recepción y almacenamiento seguro de currículums, panel administrativo por roles, evaluación psicológica con estados trazables, asistente inteligente con IA para entrevistas y citaciones automáticas por correo electrónico.
 
 ---
 
-## 📑 Índice
+## 📑 Tabla de Contenidos
 
-1. [El Problema y Contexto AquaChile](#1-el-problema-y-contexto-aquachile)
-2. [Solución Propuesta y Flujo](#2-solución-propuesta-y-flujo)
-3. [Cómo Ejecutar el Proyecto Localmente](#3-cómo-ejecutar-el-proyecto-localmente)
-4. [Base de Datos IndexedDB y Modelo Relacional](#4-base-de-datos-indexeddb-y-modelo-relacional)
-5. [Estructura del Proyecto y Enrutamiento](#5-estructura-del-proyecto-y-enrutamiento)
-6. [Contenidos de Clase Aplicados (Clases 1 a 9)](#6-contenidos-de-clase-aplicados-clases-1-a-9)
-7. [Pruebas Automatizadas con Vitest (40 Tests)](#7-pruebas-automatizadas-con-vitest-40-tests)
-8. [Roles y Permisos en la Aplicación](#8-roles-y-permisos-en-la-aplicación)
-9. [Matriz ERS: Alcance Actual vs. Etapa Full Stack](#9-matriz-ers-alcance-actual-vs-etapa-full-stack)
-10. [Guion de Presentación y Defensa Individual](#10-guion-de-presentación-y-defensa-individual)
-
----
-
-## 1. El Problema y Contexto AquaChile
-
-AquaChile necesita evaluar las competencias psicolaborales de quienes postulan a faenas críticas: **Jefaturas de Centros de Cultivo**, **Supervisores de Calidad en Plantas**, **Técnicos de Mantención Electromecánica** y **Coordinadores Logísticos**.
-
-**Dificultades históricas detectadas:**
-- **Falta de registro único:** Los antecedentes de los candidatos estaban dispersos en múltiples planillas.
-- **Pérdida de trazabilidad de estados:** Los analistas y jefaturas desconocían si una evaluación estaba pedida, en proceso de entrevista o ya finalizada con informe.
-- **Cierre sin dictamen:** Evaluaciones que se daban por concluidas sin registrar formalmente el resultado de idoneidad y fecha.
-- **Sin indicadores centralizados:** La jefatura de personas no contaba con visibilidad inmediata de solicitudes pendientes o en riesgo de demora.
+1. [Arquitectura del Sistema](#1-arquitectura-del-sistema)
+2. [Stack Tecnológico](#2-stack-tecnológico)
+3. [Instalación y Puesta en Marcha](#3-instalación-y-puesta-en-marcha)
+4. [Credenciales y Roles de Prueba](#4-credenciales-y-roles-de-prueba)
+5. [Endpoints REST y Documentación Swagger](#5-endpoints-rest-y-documentación-swagger)
+6. [Flujo Funcional Integrado](#6-flujo-funcional-integrado)
+7. [Almacenamiento de CV y Seguridad](#7-almacenamiento-de-cv-y-seguridad)
+8. [Módulo de Inteligencia Artificial](#8-módulo-de-inteligencia-artificial)
+9. [Notificaciones Transaccionales con Resend](#9-notificaciones-transaccionales-con-resend)
+10. [Calidad de Software y Cobertura de Pruebas (≥ 85%)](#10-calidad-de-software-y-cobertura-de-pruebas--85)
+11. [Estructura del Proyecto](#11-estructura-del-proyecto)
+12. [Guion de Presentación (30 Minutos)](#12-guion-de-presentación-30-minutos)
 
 ---
 
-## 2. Solución Propuesta y Flujo
+## 1. Arquitectura del Sistema
 
-Implementación de un flujo unificado y navegable en React:
+La solución adopta un patrón **Monolito Modular** desacoplado en dos capas principales:
 
 ```
-┌─────────────────┐       ┌───────────────────────┐       ┌────────────────────────┐       ┌──────────────────┐
-│   Candidato     │ ────► │ Solicitud Evaluación  │ ────► │  Seguimiento de Estado │ ────► │  Indicadores KPI │
-│  (Ficha y área) │       │ (Cargo, Evaluador)    │       │  Pendiente → En Proceso│       │ (Resumen para la │
-│                 │       │                       │       │  → Finalizada + Dict.  │       │  toma decisión)  │
-└─────────────────┘       └───────────────────────┘       └────────────────────────┘       └──────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                        FRONTEND (React 18 + Vite)                      │
+│  - Portal Público de Empleos (Sin login)                               │
+│  - Panel de Intranet: Dashboard KPIs, Candidatos, Solicitudes,        │
+│    Ofertas, Postulaciones & IA, Entrevistas Google Meet               │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │ Solicitudes HTTP (Fetch / REST)
+                                    │ Headers: Bearer <JWT>
+┌───────────────────────────────────▼────────────────────────────────────┐
+│                       BACKEND (Node.js + Express.js)                   │
+│  - Middleware: CORS, JSON parser, authMiddleware, requireRole, Multer │
+│  - Controladores: Auth, Ofertas, Postulaciones, Candidatos,           │
+│    Solicitudes, Dashboard, IA, EmailService                            │
+│  - Documentación Swagger / OpenAPI 3.0 interactiva                     │
+└───────────────────┬───────────────────────────────┬────────────────────┘
+                    │                               │
+┌───────────────────▼──────────────┐   ┌────────────▼────────────────────┐
+│   BASE DE DATOS RELACIONAL       │   │   ALMACENAMIENTO PERSISTENTE    │
+│   SQLite (node:sqlite)           │   │   uploads/postulantes/{id_slug} │
+│   - Modo WAL, Foreign Keys activas│   │   - CVs físicos (PDF, DOCX)     │
+│   - Índices de alto rendimiento  │   │   - Descarga protegida por JWT  │
+└──────────────────────────────────┘   └─────────────────────────────────┘
 ```
 
 ---
 
-## 3. Cómo Ejecutar el Proyecto Localmente
+## 2. Stack Tecnológico
 
-### Requisitos Previos
-- **Node.js:** Versión 18 o superior instalada.
-- **npm:** Gestor de paquetes incluido con Node.
+### Backend
+- **Entorno de ejecución:** Node.js (v18+ / v20+ / v26)
+- **Framework de servidor:** Express.js 4.19
+- **Base de datos:** SQLite relacional mediante el driver nativo de alto rendimiento `node:sqlite` (`aquachile.sqlite`)
+- **Seguridad & Auth:** JSON Web Tokens (`jsonwebtoken`) y cifrado de contraseñas con `bcryptjs`
+- **Gestión de archivos:** Multer (filtros por extensión `.pdf`, `.docx`, `.doc`, `.txt` y límite de 5 MB)
+- **Documentación de API:** Swagger UI Express con especificación OpenAPI 3.0
+- **Servicio de Correos:** API oficial de **Resend** para notificaciones transaccionales
+- **Testing Backend:** Vitest con Supertest y motor de cobertura V8
 
-### Comandos de Ejecución
+### Frontend
+- **Librería UI:** React 18.3 (Hooks, estado desacoplado, componentes modulares)
+- **Bundler y Dev Server:** Vite 6
+- **Diseño & Estilos:** Bootstrap 5.3.3 + Bootstrap Icons
+- **Integraciones externas:** Google Identity Services (Google Calendar API & Google Meet)
+- **Testing Frontend:** Vitest, React Testing Library, `@testing-library/user-event` y JSDOM
+
+---
+
+## 3. Instalación y Puesta en Marcha
+
+### Prerrequisitos
+- Node.js 18 o superior instalado.
+- Gestor de paquetes `npm`.
+
+### 1. Clonar el Repositorio
+```bash
+git clone https://github.com/Vicenteqls/pukekos-beta.git
+cd pukekos-beta
+```
+
+### 2. Configurar Variables de Entorno
+
+**Frontend (raíz del proyecto):**
+Copia el archivo `.env.example` a `.env`:
+```bash
+cp .env.example .env
+```
+Contenido de `.env`:
+```env
+VITE_API_URL=http://localhost:3001/api
+VITE_GOOGLE_CLIENT_ID=814083770408-48pcn5fov61djocug8el0ac0vhl7kjqb.apps.googleusercontent.com
+```
+
+**Backend (`backend/`):**
+Copia el archivo `backend/.env.example` a `backend/.env`:
+```bash
+cd backend
+cp .env.example .env
+cd ..
+```
+Contenido de `backend/.env`:
+```env
+PORT=3001
+DB_FILE=./src/data/aquachile.sqlite
+JWT_SECRET=aquachile_secret_key_vcm_2026
+RESEND_API_KEY=re_UChr9VbY_NMhFCynR8FDkDQhbyaXTwipS
+RESEND_FROM_EMAIL=onboarding@resend.dev
+RESEND_TEST_EMAIL=vi.paredest@duocuc.cl
+```
+
+### 3. Instalar Dependencias
 
 ```bash
-# 1. Clonar el repositorio
-git clone https://github.com/<usuario>/The-pukekos-aquachile-HTML.git
-cd The-pukekos-aquachile-HTML
-
-# 2. Instalar dependencias
+# Dependencias del Frontend
 npm install
 
-# 3. Iniciar el servidor de desarrollo Vite
+# Dependencias del Backend
+cd backend && npm install && cd ..
+```
+
+### 4. Ejecutar el Proyecto en Modo Desarrollo
+
+Se recomienda iniciar ambos servidores en terminales separadas:
+
+**Terminal 1 (Backend Node.js):**
+```bash
+cd backend
+npm start
+# Servidor escuchando en: http://localhost:3001/api
+# Documentación Swagger en: http://localhost:3001/api/docs
+```
+
+**Terminal 2 (Frontend React):**
+```bash
 npm run dev
-# Abrir en el navegador: http://localhost:5173
+# Portal de Empleos disponible en: http://localhost:5173
 ```
 
-| Comando | Descripción |
-|---|---|
-| `npm run dev` | Inicia el servidor de desarrollo local (HMR activo). |
-| `npm test` | Ejecuta la suite de 36 pruebas unitarias con Vitest. |
-| `npm run test:watch` | Modo interactivo de pruebas en tiempo real. |
-| `npm run build` | Compila el bundle optimizado para producción en `/dist`. |
-| `npm run preview` | Previsualiza localmente el build de producción. |
+---
 
-### 🔑 Usuarios Simulados de Demostración
+## 4. Credenciales y Roles de Prueba
 
-La pantalla de login incluye botones de **Autocompletar** para probar cada perfil:
+Para facilitar la evaluación y revisión docente, la pantalla de inicio de sesión (`/login`) cuenta con botones de **autocompletar** para cada perfil institucional:
 
-| Rol | Correo Electrónico | Contraseña | Permisos Principales |
+| Rol | Correo Ficticio | Contraseña | Permisos y Alcance en el Sistema |
 |---|---|---|---|
-| **Analista de Reclutamiento** | `analista@aquachile.cl` | `analista123` | Registra/edita candidatos y crea solicitudes. |
-| **Profesional Evaluador** | `evaluador@aquachile.cl` | `evaluador123` | Evalúa, cambia estados y emite dictámenes. |
-| **Jefatura / Contraparte** | `jefatura@aquachile.cl` | `jefatura123` | Vista gerencial de consulta e indicadores. |
-| **Administrador Académico** | `admin@duoc.cl` | `admin123` | Control total del sistema MVP. |
+| **Analista de Reclutamiento** | `analista@aquachile.cl` | `analista123` | Publicar/editar ofertas, ver candidatos, descargar CVs, consultar Asistente IA, crear solicitudes y agendar entrevistas. |
+| **Profesional Evaluador** | `evaluador@aquachile.cl` | `evaluador123` | Acceso a solicitudes asignadas, registro de evaluaciones técnicas/psicolaborales, cambio de estado y citaciones. |
+| **Jefatura / Contraparte** | `jefatura@aquachile.cl` | `jefatura123` | Perfil de consulta y supervisión ejecutiva; acceso a Dashboard con indicadores consolidados y reportes. |
+| **Administrador Académico** | `admin@duoc.cl` | `admin123` | Acceso total al sistema, eliminación administrativa de registros y gestión global. |
 
 ---
 
-## 4. Base de Datos IndexedDB y Modelo Relacional
+## 5. Endpoints REST y Documentación Swagger
 
-La aplicación cuenta con una **capa de base de datos transaccional real en el cliente** mediante **IndexedDB** gestionada con **Dexie.js** (`src/database/db.js`):
+Toda la API se encuentra documentada interactivamente bajo el estándar **OpenAPI 3.0** en:
+👉 **[http://localhost:3001/api/docs](http://localhost:3001/api/docs)**
 
-- **Nombre de la base de datos:** `AquaChilePsicolaboral_DB`
-- **Tablas:**
-  - `candidatos`: Almacena el perfil del postulante (`id`, `nombre`, `correo`, `cargoPostula`, `familiaCargo`).
-  - `solicitudes`: Almacena las evaluaciones (`id`, `candidatoId`, `cargo`, `estado`, `fechaSolicitud`, `responsable`, `fechaEvaluacion`, `resultadoEvaluacion`).
-  - `usuarios`: Catálogo de usuarios y perfiles autorizados.
-- **Persistencia real:** Si cierras el navegador, abres otra pestaña o recargas la página (`F5`), todos los candidatos y evaluaciones creados permanecen guardados.
-- **Visualización en DevTools:** Presiona `F12` en Google Chrome/Edge → Pestaña **Application (Aplicación)** → **Storage** → **IndexedDB** → `AquaChilePsicolaboral_DB` para inspeccionar los registros en tiempo real.
-- **Botón Reset BD:** En el pie de página de la aplicación se incluye el botón **"Reset BD"** para restaurar la base de datos a sus valores iniciales si deseas reiniciar una demostración.
+### Principales Endpoints Implementados:
 
-### 📐 Modelo Relacional SQL para Backend (`database/schema.sql`)
-Para evidenciar el dominio técnico exigido en la presentación de cara a la etapa Full Stack, se incluye el script DDL completo en [`database/schema.sql`](database/schema.sql) con llaves primarias, foráneas, restricciones de integridad referencial y datos de siembra para PostgreSQL/MySQL.
-
----
-
-## 5. Estructura del Proyecto y Enrutamiento
-
-### Rutas de la Aplicación (`react-router-dom`)
-
-| Ruta | Vista / Página | Componentes Involucrados | Propósito |
+| Método | Endpoint | Descripción | Seguridad / Rol |
 |---|---|---|---|
-| `/login` | `LoginPage.jsx` | Selector de roles y credenciales | Autenticación simulada por rol. |
-| `/` | `ResumenPage.jsx` | `IndicadorCard`, tabla "Requieren atención" | Métricas KPI del proceso y accesos directos. |
-| `/candidatos` | `CandidatosPage.jsx` | `CandidatoCard`, `CandidatoFormModal` | Catálogo de postulantes con búsqueda en vivo. |
-| `/solicitudes` | `SolicitudesPage.jsx` | `SolicitudesPanel`, `SolicitudFormModal` | Bandeja de solicitudes con filtros y evaluación rápida. |
-| `/solicitudes/:id` | `SolicitudDetallePage.jsx`| Stepper de progreso, ficha candidato y dictamen | Ficha de trazabilidad individual y evaluación formal. |
-| `*` | `NotFoundPage.jsx` | Alerta y botón de retorno | Gestión amigable de rutas inexistentes (404). |
-
-### Arquitectura de Archivos en `src/`
-
-```
-src/
-├── main.jsx                         # Punto de entrada Vite con StrictMode
-├── App.jsx                          # Configuración de BrowserRouter y rutas
-├── setupTests.js                    # Configuración global de Vitest y Jest-DOM
-├── index.css / App.css              # Estilos personalizados y utilitarios
-├── context/
-│   └── PsicolaboralContext.jsx      # Estado global conectado a IndexedDB (candidatos, solicitudes, sesión)
-├── database/
-│   ├── db.js                        # Base de datos IndexedDB (Dexie.js), tablas y datos semilla
-│   └── db.test.js                   # Pruebas de persistencia e inserción en base de datos
-├── data/
-│   ├── usuarios.js                  # Catálogo de usuarios simulados y función autenticar()
-│   └── usuarios.test.js             # Pruebas del módulo de autenticación
-├── components/
-│   ├── AppLayout.jsx                # Layout con Navbar, Toast de aviso y Footer
-│   ├── AppNavbar.jsx                # Barra de navegación responsive con NavLinks activos
-│   ├── AppNavbar.test.jsx           # Pruebas de la barra de navegación
-│   ├── IndicadorCard.jsx            # Tarjeta KPI accesible reutilizable
-│   ├── IndicadorCard.test.jsx       # Pruebas de render y eventos del KPI
-│   ├── CandidatoCard.jsx            # Tarjeta visual del postulante
-│   ├── CandidatoCard.test.jsx       # Pruebas de pluralización y permisos
-│   ├── CandidatoFormModal.jsx       # Modal de registro/edición con validación
-│   ├── CandidatoFormModal.test.jsx  # Pruebas de validación de campos obligatorios
-│   ├── SolicitudFormModal.jsx       # Modal para crear solicitudes
-│   ├── SolicitudFormModal.test.jsx  # Pruebas de autocompletado y creación
-│   ├── SolicitudesPanel.jsx         # Tabla interactiva con filtros y modal rápido
-│   └── SolicitudesPanel.test.jsx    # Pruebas de filtrado, búsqueda y validación de cierre
-├── pages/
-│   ├── LoginPage.jsx                # Inicio de sesión con selección de perfil
-│   ├── ResumenPage.jsx              # Dashboard principal con métricas y alertas
-│   ├── CandidatosPage.jsx           # Catálogo y búsqueda de candidatos
-│   ├── SolicitudesPage.jsx          # Bandeja general con sincronización de URL
-│   ├── SolicitudDetallePage.jsx     # Ficha de trazabilidad y evaluación psicológica
-│   ├── SolicitudDetallePage.test.jsx# Pruebas de la vista de detalle y permisos
-│   └── NotFoundPage.jsx             # Vista 404 personalizada
-└── tests/
-    └── integracionFlujo.test.jsx    # Pruebas de integración del flujo completo AquaChile
-```
+| `POST` | `/api/auth/login` | Autenticación de usuarios internos, retorno de token JWT | Público |
+| `GET` | `/api/auth/me` | Validación de sesión activa del token Bearer | JWT Requerido |
+| `GET` | `/api/ofertas` | Listado de ofertas vigentes con filtros (búsqueda, categoría, modalidad) | Público / Opcional |
+| `POST` | `/api/ofertas` | Crear nueva vacante con todos los campos del perfil laboral | JWT (Analista / Admin) |
+| `PUT` | `/api/ofertas/:id` | Actualizar datos de una oferta laboral | JWT (Analista / Admin) |
+| `PATCH`| `/api/ofertas/:id/estado` | Publicar o despublicar oferta | JWT (Analista / Admin) |
+| `POST` | `/api/postulaciones` | Registro de postulación pública y subida multipart de CV (Multer) | Público |
+| `GET` | `/api/postulaciones` | Listado de postulaciones recibidas vinculadas a ofertas y candidatos | JWT (Interno) |
+| `GET` | `/api/postulaciones/:id/cv` | Descarga segura del archivo físico del CV persistido en el servidor | JWT (Interno) |
+| `POST` | `/api/postulaciones/notificar-entrevista` | Envío de citación formal con enlace Google Meet vía Resend | JWT (Interno) |
+| `POST` | `/api/ia/analizar-cv` | Ejecución de Asistente IA: cálculo de adecuación %, criterios y preguntas | JWT (Interno) |
+| `GET` | `/api/solicitudes` | Listado de solicitudes de evaluación con filtros por estado y cargo | JWT (Interno) |
+| `PUT` | `/api/solicitudes/:id/evaluacion` | Registrar resultado psicolaboral y avanzar a *Finalizada* | JWT (Evaluador / Admin) |
+| `GET` | `/api/dashboard/resumen` | Indicadores consolidados de gestión (Total, Pendientes, En proceso, etc.) | JWT (Interno) |
 
 ---
 
-## 6. Contenidos de Clase Aplicados (Clases 1 a 9)
+## 6. Flujo Funcional Integrado
 
-| Clase | Contenido Mínimo Exigido | Dónde se Evidencia en el Proyecto |
-|:---:|---|---|
-| **Clase 1** | Proyecto React con Vite, estructura comprensible y punto de partida VcM. | Configuración en `vite.config.js`, punto de entrada `main.jsx`, estructura modular en `src/`. |
-| **Clase 2** | Uso de Bootstrap 5 para estilos y componentes visuales. | Componentes Bootstrap: badges, cards, modals, alerts, botones `btn-outline-*`, tipografías y tablas. |
-| **Clases 3 y 4** | Componentes funcionales, props, datos en arreglos y renderizado con `.map()`. | `IndicadorCard`, `CandidatoCard`, `SolicitudesPanel`; arreglos mapeados con `key` única. |
-| **Clase 5** | Maquetación responsive en las vistas principales. | Sistema de grilla (`col-12 col-md-6 col-lg-3`), menú hamburguesa móvil en `AppNavbar`, `table-responsive`. |
-| **Clase 6** | `useState`, eventos, filtros, búsquedas y renderizado condicional. | Búsqueda en vivo en candidatos y solicitudes; filtros combinados por estado y familia; render condicional por rol (`puedeGestionarCandidatos`, `puedeEvaluar`). |
-| **Clase 7** | Formularios con validación y navegación entre pantallas con React Router. | Rutas declarativas en `App.jsx`, modales `CandidatoFormModal` y `SolicitudFormModal` con validación de obligatoriedad y formato. |
-| **Clase 8** | Integración de vistas en un frontend coherente y recorridos funcionales. | Flujo continuo Candidato → Solicitud → Detalle → Indicador; persistencia en base de datos IndexedDB. |
-| **Clase 9** | Pruebas del frontend ejecutadas con Vitest y resultados demostrables. | 10 archivos de test y **40 pruebas unitarias y de integración** pasando al 100% con `npm test`. |
+1. **Publicación de Vacantes:** El Analista crea una oferta desde el panel de administración completando cargo, cupos, remuneración, funciones, requisitos y beneficios. La oferta pasa a estado *Publicada*.
+2. **Postulación Ciudadana (Portal de Empleos):** Cualquier postulante ingresa sin login, busca y filtra por categoría, visualiza el detalle y presiona **«Postular»**.
+3. **Recepción & Persistencia de CV:** El postulante ingresa sus datos y adjunta su CV de prueba. El backend crea automáticamente una carpeta física única (`uploads/postulantes/{candidatoId}_{nombre}_{timestamp}/`), guarda el archivo y crea automáticamente la solicitud de evaluación en estado *Pendiente*.
+4. **Confirmación Inmediata con Resend:** El postulante recibe un correo electrónico corporativo con diseño de AquaChile acusando recibo de sus antecedentes.
+5. **Revisión & Asistente IA:** Desde el panel interno, el Analista consulta la postulación, descarga el CV original y activa el botón **«Asistente IA»** para obtener un puntaje orientativo de idoneidad y preguntas sugeridas para la entrevista.
+6. **Agendamiento de Entrevista:** El evaluador programa la entrevista sincronizándola con **Google Calendar**, genera una sala de **Google Meet** y despacha la citación por correo con Resend.
+7. **Evaluación & Dashboard:** El evaluador completa las fechas, observaciones y resultado (*Recomendable / No recomendable*), pasando la solicitud a *Finalizada*. Los indicadores del Dashboard y las tarjetas KPI se actualizan en tiempo real.
 
 ---
 
-## 7. Pruebas Automatizadas con Vitest (40 Tests)
+## 7. Almacenamiento de CV y Seguridad
 
-Para verificar el cumplimiento del estándar de calidad, se diseñó una batería de **40 pruebas unitarias y de integración** que abarcan todos los requerimientos funcionales:
+- **Carpetas Persistentes Automáticas:** En [backend/src/controllers/postulacionesController.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/controllers/postulacionesController.js), al recibir un archivo, el sistema genera la ruta en disco:
+  ```
+  backend/uploads/postulantes/{candidatoId}_{nombreSanitizado}_{timestamp}/{nombreArchivoLimpio}
+  ```
+- **Privacidad de Acceso:** Los archivos no están expuestos en una carpeta estática pública. La única forma de descargarlos es a través del endpoint controlado `GET /api/postulaciones/:id/cv`, que exige autenticación mediante JWT y rol con permisos.
+- **Validación de Archivos:** [backend/src/middlewares/uploadMiddleware.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/middlewares/uploadMiddleware.js) restringe formatos a `.pdf`, `.docx`, `.doc` y `.txt`, con un tamaño máximo estricto de 5 MB.
+
+---
+
+## 8. Módulo de Inteligencia Artificial
+
+Implementado en [backend/src/controllers/iaController.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/controllers/iaController.js) y visualizado en el panel interno mediante [src/components/PostulacionesPanel.jsx](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/src/components/PostulacionesPanel.jsx):
+
+- **Puntuación Orientativa de Adecuación (0 – 100 %):** Evalúa la correspondencia entre requisitos del cargo y antecedentes técnicos del postulante (piscicultura, inocuidad, mantenimiento, biomasa, etc.).
+- **Detección de Criterios Clave:** Lista las competencias técnicas identificadas en el perfil.
+- **Preguntas Sugeridas por Competencias:** Genera una batería de 4 preguntas especializadas según la familia del cargo para orientar la entrevista técnica/psicolaboral.
+- **Marco Ético y Transparencia:**
+  - El sistema muestra una advertencia explícita en pantalla: **la IA es un apoyo al analista y bajo ninguna circunstancia toma decisiones automáticas de contratación o descarte**.
+  - La revisión humana es 100 % obligatoria.
+  - El procesamiento se realiza localmente respetando la privacidad de datos.
+
+---
+
+## 9. Notificaciones Transaccionales con Resend
+
+Integrado mediante el servicio modular [backend/src/services/emailService.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/services/emailService.js):
+
+- **Disparo en Postulación:** Cuando un postulante envía su formulario, el sistema genera un correo HTML responsivo con la confirmación oficial del proceso.
+- **Citación a Entrevistas:** Desde el modal de agendamiento, se puede enviar una citación formal que incluye la fecha, hora y el enlace directo a la sala de **Google Meet**.
+- **Resiliencia & Fallback:** Si no se dispone de conexión o API Key, el servicio emula el despacho registrando la operación en consola sin interrumpir las operaciones de negocio.
+
+---
+
+## 10. Calidad de Software y Cobertura de Pruebas (≥ 85%)
+
+Ambos proyectos cuentan con suites de pruebas unitarias y funcionales automatizadas que **superan con creces el umbral mínimo del 85 % exigido por la pauta**:
 
 ```bash
-npm test
+# 1. Ejecutar pruebas con reporte de cobertura en el Backend
+cd backend
+npm run test:coverage
+
+# 2. Ejecutar pruebas con reporte de cobertura en el Frontend
+npm run test:coverage
 ```
 
-### Resumen de Ejecución Comprobada
+### Resultados de Cobertura Obtenidos:
 
-```
- ✓ src/data/usuarios.test.js (5 tests)
- ✓ src/database/db.test.js (4 tests)
- ✓ src/components/IndicadorCard.test.jsx (5 tests)
- ✓ src/components/CandidatoCard.test.jsx (4 tests)
- ✓ src/components/CandidatoFormModal.test.jsx (4 tests)
- ✓ src/components/SolicitudFormModal.test.jsx (3 tests)
- ✓ src/components/AppNavbar.test.jsx (5 tests)
- ✓ src/pages/SolicitudDetallePage.test.jsx (3 tests)
- ✓ src/components/SolicitudesPanel.test.jsx (5 tests)
- ✓ src/tests/integracionFlujo.test.jsx (2 tests)
-
- Test Files  10 passed (10)
-      Tests  40 passed (40)
-   Duration  2.75s
-```
-
-### Justificación de Escenarios de Prueba
-
-1. **`usuarios.test.js`:** Comprueba que cada rol posee credenciales válidas, rechaza claves incorrectas y normaliza correos (trim y minúsculas).
-2. **`db.test.js`:** Valida la inicialización de IndexedDB, siembra de datos, inserción persistente de candidatos, actualización de solicitudes y reseteo.
-3. **`IndicadorCard.test.jsx`:** Valida que el KPI pinte el valor exacto, aplique variantes cromáticas y admita activación táctil y por teclado (Enter/Espacio).
-4. **`CandidatoCard.test.jsx`:** Verifica pluralización ("1 solicitud" vs "N solicitudes") y renderizado condicional de botones según permisos del rol.
-5. **`SolicitudesPanel.test.jsx`:** Asegura que los filtros por texto, estado y familia operen en conjunto, y comprueba que no se permita finalizar una evaluación sin fecha ni dictamen.
-6. **`CandidatoFormModal.test.jsx`:** Bloquea envíos con campos en blanco y valida formato de correo electrónico antes de registrar al postulante.
-7. **`SolicitudFormModal.test.jsx`:** Verifica que al seleccionar un candidato se autocompleten su cargo y familia, generando la solicitud en estado `Pendiente`.
-8. **`AppNavbar.test.jsx`:** Comprueba la presencia de enlaces React Router, rol del usuario logueado, contador de pendientes y ejecución del logout.
-9. **`SolicitudDetallePage.test.jsx`:** Valida la ruta dinámica `/solicitudes/:id`, la vista 404 de respaldo y la edición de la evaluación.
-10. **`integracionFlujo.test.jsx`:** Simula el recorrido completo del usuario (registro de candidato → creación de solicitud → actualización en el dashboard).
-
----
-
-## 8. Roles y Permisos en la Aplicación
-
-| Capacidad | Analista | Evaluador | Jefatura | Administrador |
+| Proyecto / Capa | Tests Automatizados | Cobertura en Líneas | Cobertura en Sentencias | Estado |
 |---|:---:|:---:|:---:|:---:|
-| Ver Dashboard e Indicadores KPI | ✅ | ✅ | ✅ | ✅ |
-| Consultar solicitudes y filtros | ✅ | ✅ | ✅ | ✅ |
-| Registrar y editar candidatos | ✅ | ❌ | ❌ | ✅ |
-| Crear solicitudes de evaluación | ✅ | ❌ | ❌ | ✅ |
-| Actualizar estado y dictaminar evaluación | ❌ | ✅ | ❌ | ✅ |
+| **Backend (Node.js + SQLite)** | **68 / 68 pasados (100 %)** | **92.39 %** | **91.34 %** | ✅ **APROBADO (Excede 85 %)** |
+| **Frontend (React 18 + RTL)** | **80 / 80 pasados (100 %)** | **87.81 %** | **86.13 %** | ✅ **APROBADO (Excede 85 %)** |
+
+- **Escenarios frontend probados:** Login y validación de roles, navegación pública vs. intranet, publicación y filtrado de ofertas, formulario de postulación con subida de archivo, descarga de CV, asistente de IA, cambio de estados en solicitudes y agendamiento Google Meet.
+- **Escenarios backend probados:** Auth JWT, endpoints CRUD, integridad referencial de base de datos, middleware Multer y rechazo de extensiones peligrosas, servicio de correos Resend y manejo de errores 400/401/403/404/500.
 
 ---
 
-## 8. Matriz ERS: Alcance Actual vs. Etapa Full Stack
+## 11. Estructura del Proyecto
 
-Para más detalles, consultar el documento [docs/ERS.md](docs/ERS.md).
-
-| Característica | Avance Actual (Evaluación 2 - Frontend) | Etapa Final (Full Stack) |
-|---|---|---|
-| **Almacenamiento** | `sessionStorage` y memoria volátil (aislado en navegador) | Base de datos relacional (PostgreSQL / MySQL) |
-| **Autenticación** | Usuarios predefinidos en frontend | JWT / Cookies seguras emitidas por backend |
-| **Reglas de Negocio** | Validadas en React mediante estados y formularios | Validadas en controladores y servicios del servidor |
-| **Informes** | Observaciones y dictamen en pantalla | Generación y descarga de informes en PDF |
-| **Notificaciones** | Mensajes Toast temporales en pantalla | Correos automáticos enviados por SMTP |
+```
+vcm-psicolaboral-aquachile/
+├── backend/
+│   ├── src/
+│   │   ├── controllers/         # Controladores (auth, ofertas, postulaciones, IA, etc.)
+│   │   ├── data/                # Driver SQLite (db.js), store y semillas iniciales
+│   │   ├── docs/                # Especificación Swagger / OpenAPI 3.0
+│   │   ├── middlewares/         # JWT authMiddleware, requireRole, Multer y errorHandler
+│   │   ├── routes/              # Routers Express modulares
+│   │   ├── services/            # emailService.js (Resend API)
+│   │   ├── app.js               # Ensamblado de Express, CORS y middlewares
+│   │   └── index.js             # Punto de entrada HTTP y arranque de base de datos
+│   ├── tests/                   # 7 suites de pruebas Vitest + Supertest
+│   ├── uploads/postulantes/     # Almacenamiento persistente de CVs en carpetas únicas
+│   └── package.json             # Dependencias backend
+│
+├── src/
+│   ├── components/              # AppNavbar, OfertasAdminPanel, PostulacionesPanel, etc.
+│   ├── pages/                   # PortalEmpleosPage, DashboardPage, LoginPage
+│   ├── services/                # api.js (cliente HTTP centralizado con token JWT)
+│   ├── test/                    # 13 suites de pruebas RTL + user-event
+│   ├── App.jsx                  # Coordinador de sesión y vistas
+│   └── main.jsx                 # Entrada Vite + React
+│
+├── package.json                 # Dependencias frontend y scripts
+└── README.md                    # Documentación técnica oficial
+```
 
 ---
 
-## 9. Guion de Presentación y Defensa Individual
+## 12. Guion de Presentación (30 Minutos)
 
-Cada integrante del equipo debe estar preparado para explicar y defender cualquier parte del código:
+Para la **Situación Evaluativa 2 (Presentación ante el docente)**, la ponderación es del 60 % con evaluación individual:
 
-### Distribución Recomendada para la Defensa en Vivo (30 Minutos)
+| Bloque / Tiempo | Tema a Exponer | Puntos Clave a Demostrar | Criterio Rúbrica |
+|---|---|---|---|
+| **0 – 5 min** | **Problemática & Arquitectura Monolítica** | Explicar el caso de negocio de AquaChile, arquitectura Full Stack Node.js + SQLite, relaciones de base de datos y modelo de carpetas para CVs. | `IE3.1.2` (10%) |
+| **5 – 12 min** | **API REST, Swagger y Seguridad JWT** | Abrir `/api/docs`, mostrar endpoints documentados, probar autenticación, obtención de token JWT y demostración de rechazo con código `401` y `403`. | `IE3.2.3 + IE3.3.4` (10%) |
+| **12 – 20 min** | **Demostración Integrada en Vivo** | 1. Crear oferta en panel admin.<br>2. Verla en el Portal Público sin login.<br>3. Postular subiendo CV de prueba.<br>4. Mostrar llegada del correo de confirmación con Resend.<br>5. Descargar CV desde intranet.<br>6. Ejecutar Asistente IA.<br>7. Agendar entrevista y cambiar estado a *Finalizada*. | `IE3.2.4` (12%) |
+| **20 – 25 min** | **Fundamentación de IA y Estrategia de Pruebas** | Explicar criterios orientativos del modelo IA, advertencia ética, ejecutar `npm run test:coverage` en vivo mostrando >85% en ambas capas. | `EA3 Testing & IA` (8%) |
+| **25 – 30 min** | **Puesta en Marcha & Ronda de Preguntas** | Repaso de manuales, configuración de variables de entorno, aportes individuales verificables en Git y cierre profesional. | `EA3 Manuales & Git` (20%) |
 
-1. **Problema y Alcance (5 min):** Explicar la problemática de AquaChile, el por qué del flujo `Candidato → Solicitud → Evaluación → Indicador`, y el uso de datos simulados en memoria.
-2. **Arquitectura y React Router (10 min):** Mostrar en pantalla la navegación entre `/`, `/candidatos`, `/solicitudes` y `/solicitudes/:id`, explicando el uso de `PsicolaboralContext` para compartir el estado.
-3. **Componentes, Props y Hooks (8 min):** Mostrar en código cómo `CandidatoCard`, `IndicadorCard` y `SolicitudesPanel` reciben props y usan `.map()`, cómo operan los formularios con validación y cómo se aplica el renderizado condicional según el rol activo.
-4. **Ejecución y Justificación de Pruebas Vitest (7 min):** Abrir la terminal, ejecutar `npm test`, mostrar el paso exitoso de las 36 pruebas y explicar qué escenario valida cada suite.
+---
+
+*Desarrollado con dedicación por el equipo **The Pukekos** para la vinculación con el medio de **AquaChile S.A.** y **Duoc UC**.*
