@@ -153,15 +153,7 @@ export default function LoginPage({ onLogin, onVolverPortal }) {
                 </button>
               </form>
 
-              <div className="alert alert-info small mt-4 mb-0">
-                <div className="fw-semibold mb-1">
-                  <i className="bi bi-info-circle me-1"></i>Credenciales de demostración
-                </div>
-                <div><code>{usuarioSel.correo}</code> / <code>{usuarioSel.clave}</code></div>
-                <button type="button" className="btn btn-link btn-sm p-0 mt-1" onClick={autocompletar}>
-                  Autocompletar
-                </button>
-              </div>
+              {/* Bloque de credenciales de demostración oculto visualmente */}
             </div>
           </div>
         </div>
