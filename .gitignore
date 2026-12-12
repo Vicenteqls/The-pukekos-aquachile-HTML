@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+backend/.env
+backend/src/data/*.sqlite
+backend/src/data/*.sqlite-shm
+backend/src/data/*.sqlite-wal
+backend/uploads/temp/
