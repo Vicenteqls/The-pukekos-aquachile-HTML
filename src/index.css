@@ -50,6 +50,60 @@ body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
+.role-option {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 1px solid #adb5bd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #003366;
+  box-shadow: none;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.role-option > i {
+  width: 24px;
+  flex: 0 0 24px;
+  text-align: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.role-option > span {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.role-option:not(.role-option-active):hover,
+.role-option:not(.role-option-active):focus-visible {
+  border-color: #005082;
+  background: #eef6fb;
+  color: #003366;
+  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.12);
+  transform: translateY(-1px);
+}
+
+.role-option.role-option-active,
+.role-option.role-option-active:hover,
+.role-option.role-option-active:focus-visible {
+  border-color: #0d6efd;
+  background: #0d6efd;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(13, 110, 253, 0.18);
+  transform: none;
+}
+
+.role-option:focus-visible {
+  outline: 3px solid rgba(0, 180, 216, 0.75);
+  outline-offset: 2px;
+}
+
 @media (min-width: 768px) {
   .login-wrapper {
     background-attachment: fixed;

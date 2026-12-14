@@ -28,6 +28,18 @@ describe('LoginPage Component', () => {
     })
   })
 
+  it('aplica estados visuales estables a la selección de roles', () => {
+    render(<LoginPage onLogin={vi.fn()} />)
+
+    const evaluador = screen.getByRole('radio', { name: /profesional evaluador/i })
+    expect(evaluador).not.toHaveClass('role-option-active')
+
+    fireEvent.click(evaluador)
+
+    expect(evaluador).toHaveClass('role-option-active')
+    expect(screen.getByText(/Realiza evaluaciones y registra fecha y resultado/i)).toBeInTheDocument()
+  })
+
   it('muestra mensaje de error si las credenciales son incorrectas', async () => {
     render(<LoginPage onLogin={vi.fn()} />)
 

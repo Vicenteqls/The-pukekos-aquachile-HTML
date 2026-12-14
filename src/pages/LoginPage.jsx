@@ -148,8 +148,8 @@ export default function LoginPage({ onLogin, onVolverPortal }) {
                     role="radio"
                     aria-checked={u.rol === rolSel}
                     onClick={() => elegirRol(u.rol)}
-                    className={`btn text-start d-flex align-items-start gap-2 gap-sm-3 p-2.5 p-sm-3 ${
-                      u.rol === rolSel ? 'btn-primary' : 'btn-outline-secondary bg-white'
+                    className={`role-option text-start d-flex align-items-center gap-2 gap-sm-3 ${
+                      u.rol === rolSel ? 'role-option-active' : ''
                     }`}
                   >
                     <i className={`bi ${u.icono} fs-5 fs-sm-4`}></i>
