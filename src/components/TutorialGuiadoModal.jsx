@@ -1,5 +1,41 @@
 import { useState } from 'react'
 
+function IconoTutorial({ nombre, className = '' }) {
+  const iconos = {
+    'bi-compass-fill': (
+      <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16Zm4.1-10.5-2.05 4.1a1 1 0 0 1-.45.45l-4.1 2.05 2.05-4.1a1 1 0 0 1 .45-.45l4.1-2.05Z" />
+    ),
+    'bi-shield-check': (
+      <path d="M5.5 1.25 8 0l2.5 1.25 2.5.5v3.8A6.5 6.5 0 0 1 8 12.8 6.5 6.5 0 0 1 3 5.55v-3.8l2.5-.5Zm1.2 8.2 3.9-3.9-.75-.75-3.15 3.15-1.5-1.5-.75.75 2.25 2.25Z" />
+    ),
+    'bi-briefcase-fill': (
+      <path d="M6 1h4a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v2H0V6a2 2 0 0 1 2-2h2V3a2 2 0 0 1 2-2Zm1 2h2V3H7v.25ZM0 9h16v4a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V9Z" />
+    ),
+    'bi-folder-lock': (
+      <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14H8v-1.5H1.5v-8h4.793l1.647 1.647a1 1 0 0 0 .707.293H14.5V7H16V5.5A1.5 1.5 0 0 0 14.5 4H8.707L7.06 2.353A1 1 0 0 0 6.353 2H1.5ZM11 8a2 2 0 0 0-2 2v1H8.5A.5.5 0 0 0 8 11.5v3a.5.5 0 0 0 .5.5h6a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5H14v-1a2 2 0 0 0-2-2h-1Zm0 1h1a1 1 0 0 1 1 1v1h-3v-1a1 1 0 0 1 1-1Z" />
+    ),
+    'bi-kanban': (
+      <path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h13A1.5 1.5 0 0 1 16 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-11ZM2 3v10h3V3H2Zm4 0v6h4V3H6Zm5 0v8h3V3h-3Z" />
+    ),
+    'bi-bar-chart-line': (
+      <path d="M0 0h1.5v14H16v1.5H0V0Zm3 11V7h2v4H3Zm3.5 0V3.5h2V11h-2Zm3.5 0V5h2v6H10Zm3.5 0V1.5h2V11h-2Z" />
+    ),
+  }
+
+  return (
+    <svg
+      className={className}
+      width="1em"
+      height="1em"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      {iconos[nombre] || iconos['bi-shield-check']}
+    </svg>
+  )
+}
+
 const PASOS_TUTORIAL = [
   {
     titulo: '1. Bienvenida y Roles del Sistema',
@@ -65,7 +101,7 @@ export default function TutorialGuiadoModal({ mostrar, onCerrar, rolActual }) {
         <div className="modal-content border-0 shadow-lg">
           <div className="modal-header bg-aqua text-white">
             <div className="d-flex align-items-center gap-2">
-              <i className="bi bi-compass-fill fs-5 text-info"></i>
+              <IconoTutorial nombre="bi-compass-fill" className="fs-5 text-info" />
               <h5 id="tutorial-guiado-titulo" className="modal-title fw-bold mb-0">
                 Tutorial Guiado · Plataforma AquaChile
               </h5>
@@ -106,13 +142,23 @@ export default function TutorialGuiadoModal({ mostrar, onCerrar, rolActual }) {
                 className="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0"
                 style={{ width: 52, height: 52 }}
               >
-                <i className={`bi ${paso.icono} fs-3`}></i>
+                <IconoTutorial nombre={paso.icono} className="fs-3" />
               </div>
               <div>
                 <h6 className="fw-bold text-dark fs-5 mb-2">{paso.titulo}</h6>
                 <p className="text-secondary mb-3">{paso.descripcion}</p>
                 <div className="alert alert-info py-2 px-3 small mb-0">
-                  <i className="bi bi-lightbulb-fill me-2 text-primary"></i>
+                  <svg
+                    className="me-2 text-primary"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    style={{ verticalAlign: '-2px', flexShrink: 0 }}
+                  >
+                    <path d="M2 6a5.002 5.002 0 0 1 3.5-4.777c2.51-.973 5.29.75 5.843 3.412A5.002 5.002 0 0 1 9 9.9V11H7V9.9A5.002 5.002 0 0 1 2 6Zm5-4.5A3.5 3.5 0 0 0 3.5 5c0 1.25.65 2.346 1.627 2.97A.5.5 0 0 1 5.5 8.379V9h5v-.621a.5.5 0 0 1 .373-.409A3.5 3.5 0 0 0 12 5a3.5 3.5 0 0 0-5-3.5ZM6 12h4v1H6v-1Zm1 2h2v1H7v-1Z" />
+                  </svg>
                   <strong>Sugerencia práctica:</strong> {paso.accion}
                 </div>
               </div>

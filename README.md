@@ -18,7 +18,7 @@ Aplicación web Full Stack monolítica que digitaliza y centraliza el proceso in
 7. [Almacenamiento de CV y Seguridad](#7-almacenamiento-de-cv-y-seguridad)
 8. [Módulo de Inteligencia Artificial](#8-módulo-de-inteligencia-artificial)
 9. [Notificaciones Transaccionales con Resend](#9-notificaciones-transaccionales-con-resend)
-10. [Calidad de Software y Cobertura de Pruebas (≥ 85%)](#10-calidad-de-software-y-cobertura-de-pruebas--85)
+10. [Calidad de Software y Pruebas](#10-calidad-de-software-y-pruebas)
 11. [Estructura del Proyecto](#11-estructura-del-proyecto)
 12. [Guion de Presentación (Máximo 10 Minutos)](#12-guion-de-presentación-máximo-10-minutos)
 
@@ -33,7 +33,7 @@ La solución adopta un patrón **Monolito Modular** desacoplado en dos capas pri
 │                        FRONTEND (React 18 + Vite)                      │
 │  - Portal Público de Empleos (Sin login)                               │
 │  - Panel de Intranet: Dashboard KPIs, Candidatos, Solicitudes,        │
-│    Ofertas, Postulaciones & IA, Entrevistas Google Meet               │
+│    Ofertas, Postulaciones & IA, Google Meet y Microsoft Teams          │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ Solicitudes HTTP (Fetch / REST)
                                     │ Headers: Bearer <JWT>
@@ -71,7 +71,9 @@ La solución adopta un patrón **Monolito Modular** desacoplado en dos capas pri
 - **Librería UI:** React 18.3 (Hooks, estado desacoplado, componentes modulares)
 - **Bundler y Dev Server:** Vite 6
 - **Diseño & Estilos:** Bootstrap 5.3.3 + Bootstrap Icons
-- **Integraciones externas:** Google Identity Services (Google Calendar API & Google Meet)
+- **Integraciones externas:** Google Calendar / Google Meet y Microsoft Graph / Microsoft Teams
+- **Experiencia responsive:** vistas adaptadas para escritorio y dispositivos móviles
+- **Asistencia integrada:** tutorial guiado de cinco pasos con iconografía SVG y Bootstrap Icons
 - **Testing Frontend:** Vitest, React Testing Library, `@testing-library/user-event` y JSDOM
 
 ---
@@ -84,8 +86,8 @@ La solución adopta un patrón **Monolito Modular** desacoplado en dos capas pri
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/Vicenteqls/pukekos-beta.git
-cd pukekos-beta
+git clone https://github.com/Vicenteqls/The-pukekos-aquachile-HTML.git
+cd The-pukekos-aquachile-HTML
 ```
 
 ### 2. Configurar Variables de Entorno
@@ -181,7 +183,7 @@ Toda la API se encuentra documentada interactivamente bajo el estándar **OpenAP
 | `POST` | `/api/postulaciones` | Registro de postulación pública y subida multipart de CV (Multer) | Público |
 | `GET` | `/api/postulaciones` | Listado de postulaciones recibidas vinculadas a ofertas y candidatos | JWT (Interno) |
 | `GET` | `/api/postulaciones/:id/cv` | Descarga segura del archivo físico del CV persistido en el servidor | JWT (Interno) |
-| `POST` | `/api/postulaciones/notificar-entrevista` | Envío de citación formal con enlace Google Meet vía Resend | JWT (Interno) |
+| `POST` | `/api/postulaciones/notificar-entrevista` | Envío de citación formal con enlace Google Meet o Microsoft Teams vía Resend | JWT (Interno) |
 | `POST` | `/api/ia/analizar-cv` | Ejecución de Asistente IA: cálculo de adecuación %, criterios y preguntas | JWT (Interno) |
 | `GET` | `/api/solicitudes` | Listado de solicitudes de evaluación con filtros por estado y cargo | JWT (Interno) |
 | `PUT` | `/api/solicitudes/:id/evaluacion` | Registrar resultado psicolaboral y avanzar a *Finalizada* | JWT (Evaluador / Admin) |
@@ -196,25 +198,27 @@ Toda la API se encuentra documentada interactivamente bajo el estándar **OpenAP
 3. **Recepción & Persistencia de CV:** El postulante ingresa sus datos y adjunta su CV de prueba. El backend crea automáticamente una carpeta física única (`uploads/postulantes/{candidatoId}_{nombre}_{timestamp}/`), guarda el archivo y crea automáticamente la solicitud de evaluación en estado *Pendiente*.
 4. **Confirmación Inmediata con Resend:** El postulante recibe un correo electrónico corporativo con diseño de AquaChile acusando recibo de sus antecedentes.
 5. **Revisión & Asistente IA:** Desde el panel interno, el Analista consulta la postulación, descarga el CV original y activa el botón **«Asistente IA»** para obtener un puntaje orientativo de idoneidad y preguntas sugeridas para la entrevista.
-6. **Agendamiento de Entrevista:** El evaluador programa la entrevista sincronizándola con **Google Calendar**, genera una sala de **Google Meet** y despacha la citación por correo con Resend.
-7. **Evaluación & Dashboard:** El evaluador completa las fechas, observaciones y resultado (*Recomendable / No recomendable*), pasando la solicitud a *Finalizada*. Los indicadores del Dashboard y las tarjetas KPI se actualizan en tiempo real.
+6. **Gestión del tablero:** Las solicitudes pueden visualizarse en tabla o en **tablero Kanban** con tres columnas: *Pendiente → En proceso → Finalizada*. Los controles permiten mover casos y conservar trazabilidad.
+7. **Agendamiento de Entrevista:** El evaluador puede crear la entrevista en **Google Calendar + Google Meet** o en **Outlook Calendar + Microsoft Teams**. También puede copiar el enlace y enviar la citación por correo con Resend.
+8. **Tutorial Guiado:** Desde la barra superior se puede abrir un recorrido de cinco pasos que explica roles, ofertas, postulaciones e IA, flujo Kanban, bitácora y métricas.
+9. **Evaluación & Dashboard:** El evaluador completa las fechas, observaciones y resultado (*Recomendable / No recomendable*), pasando la solicitud a *Finalizada*. Los indicadores del Dashboard y las tarjetas KPI se actualizan en tiempo real.
 
 ---
 
 ## 7. Almacenamiento de CV y Seguridad
 
-- **Carpetas Persistentes Automáticas:** En [backend/src/controllers/postulacionesController.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/controllers/postulacionesController.js), al recibir un archivo, el sistema genera la ruta en disco:
+- **Carpetas Persistentes Automáticas:** En [backend/src/controllers/postulacionesController.js](backend/src/controllers/postulacionesController.js), al recibir un archivo, el sistema genera la ruta en disco:
   ```
   backend/uploads/postulantes/{candidatoId}_{nombreSanitizado}_{timestamp}/{nombreArchivoLimpio}
   ```
 - **Privacidad de Acceso:** Los archivos no están expuestos en una carpeta estática pública. La única forma de descargarlos es a través del endpoint controlado `GET /api/postulaciones/:id/cv`, que exige autenticación mediante JWT y rol con permisos.
-- **Validación de Archivos:** [backend/src/middlewares/uploadMiddleware.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/middlewares/uploadMiddleware.js) restringe formatos a `.pdf`, `.docx`, `.doc` y `.txt`, con un tamaño máximo estricto de 5 MB.
+- **Validación de Archivos:** [backend/src/middlewares/uploadMiddleware.js](backend/src/middlewares/uploadMiddleware.js) restringe formatos a `.pdf`, `.docx`, `.doc` y `.txt`, con un tamaño máximo estricto de 5 MB.
 
 ---
 
 ## 8. Módulo de Inteligencia Artificial
 
-Implementado en [backend/src/controllers/iaController.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/controllers/iaController.js) y visualizado en el panel interno mediante [src/components/PostulacionesPanel.jsx](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/src/components/PostulacionesPanel.jsx):
+Implementado en [backend/src/controllers/iaController.js](backend/src/controllers/iaController.js) y visualizado en el panel interno mediante [src/components/PostulacionesPanel.jsx](src/components/PostulacionesPanel.jsx):
 
 - **Puntuación Orientativa de Adecuación (0 – 100 %):** Evalúa la correspondencia entre requisitos del cargo y antecedentes técnicos del postulante (piscicultura, inocuidad, mantenimiento, biomasa, etc.).
 - **Detección de Criterios Clave:** Lista las competencias técnicas identificadas en el perfil.
@@ -228,17 +232,18 @@ Implementado en [backend/src/controllers/iaController.js](file:///home/vicenteql
 
 ## 9. Notificaciones Transaccionales con Resend
 
-Integrado mediante el servicio modular [backend/src/services/emailService.js](file:///home/vicenteqls/Documentos/vcm-psicolaboral-Clase-6-Finalizada/backend/src/services/emailService.js):
+Integrado mediante el servicio modular [backend/src/services/emailService.js](backend/src/services/emailService.js):
 
 - **Disparo en Postulación:** Cuando un postulante envía su formulario, el sistema genera un correo HTML responsivo con la confirmación oficial del proceso.
-- **Citación a Entrevistas:** Desde el modal de agendamiento, se puede enviar una citación formal que incluye la fecha, hora y el enlace directo a la sala de **Google Meet**.
+- **Citación a Entrevistas:** Desde el modal de agendamiento, se puede enviar una citación formal que incluye la fecha, hora y el enlace directo a **Google Meet** o **Microsoft Teams**.
 - **Resiliencia & Fallback:** Si no se dispone de conexión o API Key, el servicio emula el despacho registrando la operación en consola sin interrumpir las operaciones de negocio.
+- **Configuración opcional de Teams:** Sin `VITE_MS_CLIENT_ID`, el sistema abre el flujo de creación de reunión prellenada de Teams. Con el Client ID configurado, utiliza Microsoft Graph y MSAL para crear el evento en Outlook Calendar.
 
 ---
 
-## 10. Calidad de Software y Cobertura de Pruebas (≥ 85%)
+## 10. Calidad de Software y Pruebas
 
-Ambos proyectos cuentan con suites de pruebas unitarias y funcionales automatizadas que **superan con creces el umbral mínimo del 85 % exigido por la pauta**:
+Ambos proyectos cuentan con suites de pruebas unitarias y funcionales automatizadas:
 
 ```bash
 # 1. Ejecutar pruebas con reporte de cobertura en el Backend
@@ -249,14 +254,9 @@ npm run test:coverage
 npm run test:coverage
 ```
 
-### Resultados de Cobertura Obtenidos:
+Los reportes de cobertura se generan en las carpetas `coverage/` del frontend y `backend/coverage/` del backend. Se deben conservar como resultados verificables de la ejecución local.
 
-| Proyecto / Capa | Tests Automatizados | Cobertura en Líneas | Cobertura en Sentencias | Estado |
-|---|:---:|:---:|:---:|:---:|
-| **Backend (Node.js + SQLite)** | **94 / 94 pasados (100 %)** | **85.01 %** | Reporte reproducible | ✅ **APROBADO (Cumple 85 %)** |
-| **Frontend (React 18 + RTL)** | **109 / 109 pasados (100 %)** | **85.25 %** | Reporte reproducible | ✅ **APROBADO (Cumple 85 %)** |
-
-- **Escenarios frontend probados:** Login y validación de roles, navegación pública vs. intranet, publicación y filtrado de ofertas, formulario de postulación con subida de archivo, descarga de CV, asistente de IA, cambio de estados en solicitudes y agendamiento Google Meet.
+- **Escenarios frontend probados:** Login y validación de roles, navegación pública vs. intranet, publicación y filtrado de ofertas, formulario de postulación con subida de archivo, descarga de CV, asistente de IA, tablero Kanban, tutorial guiado, Google Meet y Microsoft Teams.
 - **Escenarios backend probados:** Auth JWT, endpoints CRUD, integridad referencial de base de datos, middleware Multer y rechazo de extensiones peligrosas, servicio de correos Resend y manejo de errores 400/401/403/404/500.
 
 ---
@@ -264,7 +264,7 @@ npm run test:coverage
 ## 11. Estructura del Proyecto
 
 ```
-vcm-psicolaboral-aquachile/
+The-pukekos-aquachile-HTML/
 ├── backend/
 │   ├── src/
 │   │   ├── controllers/         # Controladores (auth, ofertas, postulaciones, IA, etc.)
@@ -290,20 +290,6 @@ vcm-psicolaboral-aquachile/
 ├── package.json                 # Dependencias frontend y scripts
 └── README.md                    # Documentación técnica oficial
 ```
-
----
-
-## 12. Guion de Presentación (Máximo 10 Minutos)
-
-Para la **Situación Evaluativa 2 (Presentación ante el docente)**, la ponderación es del 60 % con evaluación individual:
-
-| Bloque / Tiempo | Tema a Exponer | Puntos Clave a Demostrar | Criterio Rúbrica |
-|---|---|---|---|
-| **0 – 2 min** | **Problema y Arquitectura** | Presentar el flujo de AquaChile, React, Express, SQLite y JWT. | Solución integrada |
-| **2 – 5 min** | **Portal, Carpeta y Resend** | Mostrar oferta pública, postulación con CV privado y correo verificable. | Evidencia funcional |
-| **5 – 7 min** | **Calendario, Kanban y Jefatura** | Programar/reprogramar Meet, mover estados y mostrar indicadores. | Integración persistente |
-| **7 – 9 min** | **IA, Seguridad y Pruebas** | Explicar IA responsable, Swagger, roles y reportes ≥85 %. | Evidencia técnica |
-| **9 – 10 min** | **Entrega y Conclusiones** | Repositorios, documentación, despliegue y cierre profesional. | Reproducibilidad |
 
 ---
 

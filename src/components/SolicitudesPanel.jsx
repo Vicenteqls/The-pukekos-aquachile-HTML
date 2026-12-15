@@ -308,8 +308,8 @@ export default function SolicitudesPanel({
       </div>
 
       {modoVista === 'kanban' ? (
-        <div className="card-body bg-light p-3">
-          <div className="row g-3">
+        <div className="card-body bg-light p-3 solicitudes-kanban">
+          <div className="row g-3 align-items-stretch">
             {['Pendiente', 'En proceso', 'Finalizada'].map((columna) => {
               const items = solicitudesFiltradas.filter((s) => s.estado === columna)
               const headerColor =
@@ -320,7 +320,7 @@ export default function SolicitudesPanel({
                   : 'border-success'
               return (
                 <div key={columna} className="col-12 col-lg-4">
-                  <div className={`card h-100 border-0 shadow-sm border-top border-4 ${headerColor}`}>
+                  <div className={`card h-100 border-0 shadow-sm border-top border-4 solicitudes-kanban-column ${headerColor}`}>
                     <div className="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center">
                       <span className="fw-bold small text-uppercase">{columna}</span>
                       <span className="badge bg-secondary rounded-pill">{items.length}</span>
@@ -335,14 +335,14 @@ export default function SolicitudesPanel({
                           const cand = obtenerCandidato(sol.candidatoId)
                           const resp = formatearResponsable(sol.responsable)
                           return (
-                            <div key={sol.id} className="card border bg-white shadow-sm p-2.5">
+                            <div key={sol.id} className="card border bg-white shadow-sm solicitudes-kanban-card">
                               <div className="d-flex justify-content-between align-items-start gap-2 mb-1">
                                 <span className="badge bg-light text-secondary border">#{sol.id}</span>
                                 <EstadoBadge estado={sol.estado} />
                               </div>
-                              <div className="fw-bold small text-dark">{cand.nombre}</div>
-                              <div className="small text-primary mb-1">{sol.cargo}</div>
-                              <div className="text-muted mb-2" style={{ fontSize: '0.75rem' }}>
+                              <div className="fw-bold small text-dark mt-2">{cand.nombre}</div>
+                              <div className="small text-primary mb-2">{sol.cargo}</div>
+                              <div className="text-muted mb-2 pb-2 border-bottom" style={{ fontSize: '0.75rem' }}>
                                 <i className="bi bi-person-check me-1"></i>
                                 {resp.nombre} · {sol.fechaSolicitud}
                               </div>

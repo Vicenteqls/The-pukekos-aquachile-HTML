@@ -125,6 +125,38 @@ body {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
+.solicitudes-panel > .card-header {
+  padding: 1rem 1.25rem 0.75rem;
+}
+
+.solicitudes-panel .mobile-filter-pills {
+  row-gap: 0.5rem;
+}
+
+.solicitudes-kanban {
+  min-height: 520px;
+}
+
+.solicitudes-kanban-column {
+  overflow: hidden;
+}
+
+.solicitudes-kanban-column > .card-body {
+  min-height: 460px;
+  padding: 0.75rem !important;
+  gap: 0.75rem !important;
+}
+
+.solicitudes-kanban-card {
+  padding: 0.75rem;
+  border-radius: 8px;
+  gap: 0.35rem;
+}
+
+.solicitudes-kanban-card + .solicitudes-kanban-card {
+  margin-top: 0;
+}
+
 .badge.bg-aqua {
   color: #fff;
 }
