@@ -20,7 +20,7 @@ Aplicación web Full Stack monolítica que digitaliza y centraliza el proceso in
 9. [Notificaciones Transaccionales con Resend](#9-notificaciones-transaccionales-con-resend)
 10. [Calidad de Software y Pruebas](#10-calidad-de-software-y-pruebas)
 11. [Estructura del Proyecto](#11-estructura-del-proyecto)
-12. [Guion de Presentación (Máximo 10 Minutos)](#12-guion-de-presentación-máximo-10-minutos)
+
 
 ---
 
